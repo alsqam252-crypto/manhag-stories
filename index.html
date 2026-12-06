@@ -1,5 +1,9 @@
 <meta charset="utf-8">
 <title>قصص المنهج</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#047857">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>
 /* layout: home > unit > part; the lesson page copies the Unit 5 page: green tabs, arc, sentence cards, bottom player */
 :root{color-scheme:light;--bg:#f6f7f4;--card:#fff;--ink:#1c2430;--mute:#667085;--g:#047857;--g2:#dff3ea;--x:#1d4ed8;--x2:#e3ebff;--line:#e4e7e0;--warn:#c2410c;--bad:#b42318;--on:#fff;--o:#b45309;--sh:0 1px 3px rgba(20,30,40,.08)}
@@ -305,5 +309,20 @@ function setRate(v){RATE=v;store.set('rate',v);$$('#spd button').forEach(b=>b.cl
 function addWord(box){if(!box)return;const e=box.querySelector('[name=e]').value.trim(),a=box.querySelector('[name=a]').value.trim(),g=box.querySelector('[name=g]').value;
  if(!e||!a){warn('اكتب الكلمة ومعناها');return}warn('');const m=mineList();if(!m.some(i=>i.g===g&&i.e.toLowerCase()===e.toLowerCase()))m.push({g,e,a});store.set('mine',m);renderWords();if(cg==null)cardsHome()}
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest&&e.target.closest('.addf')){e.preventDefault();addWord(e.target.closest('.addf'))}});
+/* updates: open copies reload themselves when a newer version.json is published; saved words stay in this device */
+if('serviceWorker' in navigator&&location.protocol.slice(0,4)==='http')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
+const VERSION='1';
+async function checkUpdate(){
+  if(location.protocol.slice(0,4)!=='http')return;
+  try{
+    const v=String((await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v);
+    if(v===VERSION||sessionStorage.getItem('qm-updated')===v)return;
+    const a=document.activeElement;
+    if(playing||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))return;
+    sessionStorage.setItem('qm-updated',v);location.reload();
+  }catch(e){}
+}
+setTimeout(checkUpdate,3000);setInterval(checkUpdate,3e5);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 render();
 </script>
