@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<title>قصص الترم الأول</title>
+<title>قصص المنهج</title>
 <style>
 /* layout: home > unit > part; the lesson page copies the Unit 5 page: green tabs, arc, sentence cards, bottom player */
 :root{color-scheme:light;--bg:#f6f7f4;--card:#fff;--ink:#1c2430;--mute:#667085;--g:#047857;--g2:#dff3ea;--x:#1d4ed8;--x2:#e3ebff;--line:#e4e7e0;--warn:#c2410c;--bad:#b42318;--on:#fff;--o:#b45309;--sh:0 1px 3px rgba(20,30,40,.08)}
@@ -170,7 +170,7 @@ function render(){stop();let m;
  if(m=H.match(/^u(\d+)p(\d)$/))app.innerHTML=(m[1]==6&&m[2]==1)?lesson():soon(+m[1],+m[2]);
  else if(m=H.match(/^u(\d+)$/))app.innerHTML=unit(+m[1]);else app.innerHTML=home();
  if(m&&m[1]==6&&m[2]==1)init()}
-const home=()=>`<header><h1>قصص إنجليزي</h1><p>الترم الأول · اختر الوحدة. المتاح الآن: الوحدة 6، الجزء 1.</p></header><div class="ugrid">`+Array.from({length:12},(_,i)=>i+1).map(n=>`<button class="unit ${n==6?'ready':''}" data-go="u${n}"><b>Unit ${n}</b><small class="en" style="text-align:center">${TITLES[n]||''}</small><small>${n==6?'متاح':'قريبًا'}</small></button>`).join('')+'</div>';
+const home=()=>`<header><h1>قصص المنهج</h1><p>اختر الوحدة. المتاح الآن: الوحدة 6، الجزء 1.</p></header><div class="ugrid">`+Array.from({length:12},(_,i)=>i+1).map(n=>`<button class="unit ${n==6?'ready':''}" data-go="u${n}"><b>Unit ${n}</b><small class="en" style="text-align:center">${TITLES[n]||''}</small><small>${n==6?'متاح':'قريبًا'}</small></button>`).join('')+'</div>';
 const unit=n=>`<button class="back" data-go="home">→ كل الوحدات</button><header><h1>Unit ${n}</h1>${TITLES[n]?`<p class="en" style="text-align:center">${TITLES[n]}</p>`:''}</header><div class="ugrid">`+[1,2].map(p=>{const r=n==6&&p==1;return `<button class="unit ${r?'ready':''}" data-go="u${n}p${p}"><b>Part ${p}</b><small class="en" style="text-align:center">${(PARTS[n]||[])[p-1]||''}</small><small>${r?'متاح':'قريبًا'}</small></button>`}).join('')+'</div>';
 const soon=(n,p)=>`<button class="back" data-go="u${n}">→ Unit ${n}</button><header><h1>Unit ${n} · Part ${p}</h1></header><div class="soon"><h2>المحتوى قريبًا</h2><p class="meta">لم نضف قصة هذا الجزء بعد.</p></div>`;
 
