@@ -11,7 +11,7 @@
 :root[data-theme="dark"]{color-scheme:dark;--bg:#10151a;--card:#182027;--ink:#e8edf2;--mute:#97a3b0;--g:#3ecf9a;--g2:#173a2f;--x:#8fb0ff;--x2:#1b2a4d;--line:#27323b;--warn:#fb923c;--bad:#f97066;--on:#06231a;--o:#fbbf24;--sh:none}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",Tahoma,system-ui,sans-serif;direction:rtl}
-.wrap{max-width:820px;margin:0 auto;padding-block:0 230px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:820px;margin:0 auto;padding-block:0 150px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 header{padding:24px 0 8px;text-align:center}
 h1{margin:0;font:800 clamp(26px,6vw,38px)/1.25 system-ui,sans-serif}
 .en{direction:ltr;text-align:left;font-family:system-ui,sans-serif}
@@ -102,7 +102,10 @@ details.dg .sa,details.dg .cmps{padding:0 12px 12px;display:grid;gap:10px}
 .ce{border:0;background:none;padding:0;cursor:pointer;font-size:14px;line-height:1.5;color:var(--ink);display:block;width:100%;direction:ltr;text-align:left}
 .ce u{text-decoration:none;color:var(--c);font-weight:800}.cea{font-size:12px;color:var(--mute);margin-top:2px;direction:rtl;text-align:right}
 .cols.c3 .cw{font-size:14px}.cols.c3 .ce{font-size:12.5px}
-.spd{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:center}.spd span{font-size:13px;color:var(--mute)}
+.gear,#gear{position:fixed;top:10px;left:10px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;line-height:1;z-index:40;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+#sp{position:fixed;top:62px;left:10px;width:min(330px,calc(100vw - 20px));max-height:calc(100vh - 80px);overflow:auto;z-index:40;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+#sp[hidden]{display:none}#sp label{display:grid;gap:4px;font-size:13px;color:var(--mute)}#sp select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);max-width:100%}#sp .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spd{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:center;width:100%}.spd span{font-size:13px;color:var(--mute)}
 .spd b{min-width:92px;text-align:center;font-size:14px}.spd button[data-st]{width:34px;font-size:18px;line-height:1}.spd button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:5px 8px;font-weight:700;font-size:13px;cursor:pointer}.spd button.on{background:var(--g);color:var(--on);border-color:var(--g)}
 .s.hide1 .arw{display:none}
 .addf{background:var(--card);border:1px dashed var(--g);border-radius:12px;padding:10px 12px;margin:10px 0;display:grid;gap:6px}
@@ -150,7 +153,7 @@ function fire(u,my){u.__s=0;const o=u.onstart;u.onstart=()=>{u.__s=1;warn('');o&
  try{syn.resume&&syn.resume();syn.speak(u)}catch(e){warn('تعذر تشغيل الصوت');return}
  setTimeout(()=>{if(my===tok&&!u.__s&&!syn.speaking){try{syn.cancel();syn.speak(u)}catch(e){}}},400)}
 /* recorded English: sprites decoded to WebAudio buffers, sliced per clip, so a tap plays at once */
-const AV={n:'ذكر ١ · Fenrir',m:'ذكر ٢ · Michael',f:'أنثى · Heart'};
+const AV={n:'صوت 1',m:'صوت 2',f:'صوت 3'};
 let AVOICE=store.get('avoice','n');if(!D.audio[AVOICE])AVOICE=Object.keys(D.audio)[0];
 let AUD=D.audio[AVOICE]||{files:[],k:{}};
 const normK=t=>t.replace(/\*\*|\+\+/g,'').toLowerCase().replace(/[.,;:!?()]/g,'').replace(/[“”"‘]/g,'').replace(/’/g,"'").replace(/\s+/g,' ').trim();
@@ -205,9 +208,17 @@ function lesson(){
  <section id="cards" class="view"><div id="cardsBox"></div></section>
  <section id="quiz" class="view"><div class="score"><span>✅ <b id="qOk">0</b></span><span>❌ <b id="qNo">0</b></span><span>🔥 <b id="qSt">0</b></span></div><div class="q"><div class="qq" id="qEn"></div><div class="ar" id="qAr"></div><div class="opts" id="qOpts"></div><div class="row"><button class="btn alt" id="qSay">🔊 اسمع</button><button class="btn" id="qNext" style="display:none">التالي ←</button></div></div></section>
  <section id="words" class="view"><p class="meta">اضغط على عنوان الجدول ثم على الكلمة لتسمعها.</p><div id="wordsBox"></div></section>
- <div id="bar"><div class="in"><button class="btn alt" id="pTest">🔈 اختبار الصوت</button><button class="btn" id="pPrev" aria-label="السابق">⏮</button><button class="btn" id="pPlay">▶ شغّل الكل</button><button class="btn" id="pNext" aria-label="التالي">⏭</button><button class="btn alt" id="pRestart" title="اقرأ القصة من أول جملة">↻ من الأول</button>
+ <button id="gear" aria-label="الإعدادات" title="الإعدادات">⚙</button>
+ <div id="sp" hidden><b>⚙ الإعدادات</b>
+  <label>الإنجليزي من<select id="vEng"><option value="rec">صوت مسجّل (فوري)</option><option value="dev">صوت الجهاز</option></select></label>
+  <label>الصوت المسجّل<select id="vRec"></select></label>
+  <label>صوت الجهاز: إنجليزي<select id="vEn"></select></label>
+  <label>صوت الجهاز: عربي<select id="vAr"></select></label>
+  <div class="row"><button class="btn alt" id="pTest">🔈 اختبار الصوت</button><span class="pill" id="aud"></span></div>
+ </div>
+ <div id="bar"><div class="in"><button class="btn" id="pPrev" aria-label="السابق">⏮</button><button class="btn" id="pPlay">▶ شغّل الكل</button><button class="btn" id="pNext" aria-label="التالي">⏭</button><button class="btn alt" id="pRestart" title="اقرأ القصة من أول جملة">↻ من الأول</button>
  <select id="pMode" class="pill"><option value="both">إنجليزي + عربي</option><option value="en">إنجليزي بس</option><option value="ar">عربي بس</option></select>
- <details class="pill" id="set"><summary>⚙ الصوت</summary><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"><select id="vEng" class="pill" title="مصدر الإنجليزي"><option value="rec">إنجليزي: مسجّل (فوري)</option><option value="dev">إنجليزي: صوت جهازي</option></select><select id="vRec" class="pill" title="الصوت المسجّل"></select><select id="vEn" class="pill" title="صوت إنجليزي"></select><select id="vAr" class="pill" title="صوت عربي"></select></div></details><span class="pill" id="aud"></span><div class="spd" id="spd"><span>السرعة:</span><button data-st="-1" aria-label="أبطأ">−</button><b id="rv"></b><button data-st="1" aria-label="أسرع">+</button>${[[.75,'0.75×'],[1,'↺ 1× طبيعي'],[1.25,'1.25×'],[1.5,'1.5×']].map(([v,l])=>`<button data-sp="${v}" class="${v===RATE?'on':''}">${l}</button>`).join('')}</div><div id="now"></div></div></div>`}
+ <div class="spd" id="spd"><span>السرعة:</span><button data-st="-1" aria-label="أبطأ">−</button><b id="rv"></b><button data-st="1" aria-label="أسرع">+</button>${[[.75,'0.75×'],[1,'↺ 1× طبيعي'],[1.25,'1.25×'],[1.5,'1.5×']].map(([v,l])=>`<button data-sp="${v}" class="${v===RATE?'on':''}">${l}</button>`).join('')}</div><div id="now"></div></div></div>`}
 
 let fav=new Set(store.get('fav',[])),onlyFav=false;
 function renderList(){let h='',cur=-1;
@@ -308,6 +319,7 @@ app.addEventListener('click',e=>{const T=e.target;
   else if(a==='cno'){ci=(ci+1)%deck.length;cardView()}
   else if(a==='cok'){const k=knownOf(g.name);k.push(g.w[deck[ci]][0]);store.set('kn_'+g.name,k);deck.splice(ci,1);if(ci>=deck.length)ci=0;cardView()}return}
  el=T.closest('button');if(!el)return;
+ if(el.id==='gear'){const s=$('#sp');s.hidden=!s.hidden;return}
  if(el.id==='tAr'){document.body.classList.toggle('hide-ar');el.classList.toggle('on');el.textContent=document.body.classList.contains('hide-ar')?'👁 إظهار العربي':'🙈 إخفاء العربي'}
  else if(el.id==='tFav'){onlyFav=!onlyFav;el.classList.toggle('on',onlyFav);renderList()}
  else if(el.id==='pRestart'){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='story'));$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v==='story'));startPlay(0)}
@@ -323,7 +335,7 @@ function addWord(box){if(!box)return;const e=box.querySelector('[name=e]').value
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest&&e.target.closest('.addf')){e.preventDefault();addWord(e.target.closest('.addf'))}});
 /* updates: open copies reload themselves when a newer version.json is published; saved words stay in this device */
 if('serviceWorker' in navigator&&location.protocol.slice(0,4)==='http')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
-const VERSION='4';
+const VERSION='5';
 async function checkUpdate(){
   if(location.protocol.slice(0,4)!=='http')return;
   try{
@@ -336,5 +348,7 @@ async function checkUpdate(){
 }
 setTimeout(checkUpdate,3000);setInterval(checkUpdate,3e5);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+document.addEventListener('click',e=>{const s=$('#sp');if(s&&!s.hidden&&!e.target.closest('#sp,#gear'))s.hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const s=$('#sp');if(s)s.hidden=true}});
 render();
 </script>
