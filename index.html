@@ -156,8 +156,9 @@ let AC=null,src=null;const buf={},pend={};
 function acx(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)try{AC=new C()}catch(e){}}return AC}
 function loadAud(i){if(buf[i])return Promise.resolve();if(pend[i])return pend[i];const a=acx();if(!a||!AUD.files[i])return Promise.resolve();
  return pend[i]=fetch(AUD.files[i]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(b=>{buf[i]=b;audStat()}).catch(()=>{pend[i]=null;audStat(1)})}
-function audStat(bad){const e=$('#aud');if(!e)return;e.textContent=buf[0]&&buf[1]?'🎧 صوت مسجّل فوري':(bad||!AUD.files.length?'🔈 صوت الجهاز':'⏳ تحميل الصوت…')}
-function playClip(t,done,my,onstart){const k=normK(t);let c=null,pr=RATE;
+function audStat(bad){const e=$('#aud');if(!e)return;if(engDev()){e.textContent='🔈 صوت الجهاز';return}e.textContent=buf[0]&&buf[1]?'🎧 صوت مسجّل فوري':(bad||!AUD.files.length?'🔈 صوت الجهاز':'⏳ تحميل الصوت…')}
+const engDev=()=>store.get('eng','rec')==='dev';
+function playClip(t,done,my,onstart){if(engDev())return 0;const k=normK(t);let c=null,pr=RATE;
  if(RATE<=.85){c=AUD.k[k+'|slow'];if(c)pr=RATE/.78}
  if(!c){c=AUD.k[k];pr=RATE}
  if(!c||!AC||!buf[c[0]])return 0;
@@ -203,7 +204,7 @@ function lesson(){
  <section id="words" class="view"><p class="meta">اضغط على عنوان الجدول ثم على الكلمة لتسمعها.</p><div id="wordsBox"></div></section>
  <div id="bar"><div class="in"><button class="btn alt" id="pTest">🔈 اختبار الصوت</button><button class="btn" id="pPrev" aria-label="السابق">⏮</button><button class="btn" id="pPlay">▶ شغّل الكل</button><button class="btn" id="pNext" aria-label="التالي">⏭</button><button class="btn alt" id="pRestart" title="اقرأ القصة من أول جملة">↻ من الأول</button>
  <select id="pMode" class="pill"><option value="both">إنجليزي + عربي</option><option value="en">إنجليزي بس</option><option value="ar">عربي بس</option></select>
- <details class="pill" id="set"><summary>⚙ الصوت</summary><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"><select id="vEn" class="pill" title="صوت إنجليزي"></select><select id="vAr" class="pill" title="صوت عربي"></select></div></details><span class="pill" id="aud"></span><div class="spd" id="spd"><span>السرعة:</span><button data-st="-1" aria-label="أبطأ">−</button><b id="rv"></b><button data-st="1" aria-label="أسرع">+</button>${[[.75,'0.75×'],[1,'↺ 1× طبيعي'],[1.25,'1.25×'],[1.5,'1.5×']].map(([v,l])=>`<button data-sp="${v}" class="${v===RATE?'on':''}">${l}</button>`).join('')}</div><div id="now"></div></div></div>`}
+ <details class="pill" id="set"><summary>⚙ الصوت</summary><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"><select id="vEng" class="pill" title="مصدر الإنجليزي"><option value="rec">إنجليزي: مسجّل (فوري)</option><option value="dev">إنجليزي: صوت جهازي</option></select><select id="vEn" class="pill" title="صوت إنجليزي"></select><select id="vAr" class="pill" title="صوت عربي"></select></div></details><span class="pill" id="aud"></span><div class="spd" id="spd"><span>السرعة:</span><button data-st="-1" aria-label="أبطأ">−</button><b id="rv"></b><button data-st="1" aria-label="أسرع">+</button>${[[.75,'0.75×'],[1,'↺ 1× طبيعي'],[1.25,'1.25×'],[1.5,'1.5×']].map(([v,l])=>`<button data-sp="${v}" class="${v===RATE?'on':''}">${l}</button>`).join('')}</div><div id="now"></div></div></div>`}
 
 let fav=new Set(store.get('fav',[])),onlyFav=false;
 function renderList(){let h='',cur=-1;
@@ -222,7 +223,7 @@ function hl(s){$$('.s.playing').forEach(e=>e.classList.remove('playing'));const 
 function startPlay(fromN){stop();const L=list();let i=L.findIndex(s=>s.n>=fromN);if(i<0)i=0;const mode=$('#pMode').value;Qi=[];
  for(let k=i;k<L.length;k++){const s=L[k];if(mode!=='ar')Qi.push({s,l:'en',t:plain(s.en)});if(mode!=='en')Qi.push({s,l:'ar',t:s.ar})}
  qp=0;infl=0;playing=true;pt=tok;$('#pPlay').textContent='⏸ إيقاف';
- if(AC&&buf[0])chain(pt);else{pump(true);loadAud(0)}}
+ if(AC&&buf[0]&&!engDev())chain(pt);else{pump(true);loadAud(0)}}
 function chain(my){if(!playing||my!==tok)return;if(qp>=Qi.length){stop();return}
  const it=Qi[qp++],nx=Qi[qp];let fired=0;const go=()=>{if(fired||my!==tok)return;fired=1;chain(my)};
  if(it.l==='en'){const d=playClip(it.t,go,my,()=>hl(it.s));if(d){if(nx&&nx.l==='ar')setTimeout(go,Math.max(0,d*1000-200));return}}
@@ -274,7 +275,7 @@ function answer(b){if(qDone)return;qDone=true;const ok=b.textContent===Q.ans;
  if(ok){qa.ok++;qa.st++;b.classList.add('ok')}else{qa.no++;qa.st=0;b.classList.add('xo');$$('#qOpts button').forEach(x=>{if(x.textContent===Q.ans)x.classList.add('ok')})}
  $('#qOk').textContent=qa.ok;$('#qNo').textContent=qa.no;$('#qSt').textContent=qa.st;if(Q.rev)$('#qEn').innerHTML=Q.rev;speak(Q.say,'en');$('#qNext').style.display=''}
 
-function init(){fav=new Set(store.get('fav',[]));onlyFav=false;curN=0;loadVoices();renderList();renderWords();cardsHome();audStat();rvPaint();acx();loadAud(0).then(()=>loadAud(1)).then(()=>{if(RATE<=.85)loadAud(2)});qa={ok:0,no:0,st:0};qNew()}
+function init(){fav=new Set(store.get('fav',[]));onlyFav=false;curN=0;loadVoices();renderList();renderWords();cardsHome();audStat();rvPaint();{const s=$('#vEng');if(s){s.value=store.get('eng','rec');s.onchange=()=>{store.set('eng',s.value);audStat()}}}acx();loadAud(0).then(()=>loadAud(1)).then(()=>{if(RATE<=.85)loadAud(2)});qa={ok:0,no:0,st:0};qNew()}
 
 /* one delegated handler for every tap */
 app.addEventListener('click',e=>{const T=e.target;
@@ -318,7 +319,7 @@ function addWord(box){if(!box)return;const e=box.querySelector('[name=e]').value
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest&&e.target.closest('.addf')){e.preventDefault();addWord(e.target.closest('.addf'))}});
 /* updates: open copies reload themselves when a newer version.json is published; saved words stay in this device */
 if('serviceWorker' in navigator&&location.protocol.slice(0,4)==='http')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
-const VERSION='2';
+const VERSION='3';
 async function checkUpdate(){
   if(location.protocol.slice(0,4)!=='http')return;
   try{
