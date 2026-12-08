@@ -132,6 +132,18 @@ details.dg .sa,details.dg .cmps{padding:0 12px 12px;display:grid;gap:10px}
 .nw{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}.nw b{color:var(--g)}.nw small{display:block;color:var(--mute)}
 .dlbox{display:grid;gap:8px;border-top:1px solid var(--g);padding-top:8px}.dlbox select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}a.btn{text-decoration:none;display:inline-block}
 @media(prefers-reduced-motion:reduce){.fc>div{transition:none}}
+
+.ptsbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.ptsbar .pill{background:var(--g2);border-color:var(--g)}
+.pgbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;display:grid;gap:8px}.pgl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}.pgl span{color:var(--mute);font-size:13px}
+.bar.big{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.bar.big i{display:block;height:100%;background:var(--g)}
+.pgc{margin-inline-start:auto;display:flex;gap:6px}.pgc .pill.dn{background:var(--g);color:var(--on);border-color:var(--g)}
+.bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.bdg>div{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;opacity:.4;display:grid;gap:2px}.bdg>div.on{opacity:1;border-color:var(--g);background:var(--g2)}.bdg span{font-size:26px}.bdg small{color:var(--mute);font-size:12px}
+.tm{margin-bottom:14px}.gb small{display:block;color:var(--mute);margin-top:2px}
+.typed{display:flex;gap:8px;margin-top:14px}.typed input{flex:1;font:600 17px system-ui;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.tyr{padding:10px;border-radius:10px;text-align:center}.tyr.ok{background:var(--g2);color:var(--g)}.tyr.xo{background:color-mix(in srgb,var(--bad) 15%,var(--card))}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:14px 0;display:grid;gap:8px}.plan h3{margin:4px 0;color:var(--g)}.plan input{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.map{display:grid;gap:6px}.pd{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:6px 8px}.pd.today{border-color:var(--g);background:var(--g2)}.pd.dn{opacity:.55}.pd button{border:0;background:none;font-size:18px;cursor:pointer}.pd small{display:block;color:var(--mute)}.pd span{color:var(--g);font-weight:700}
+.cd.urgent{border-color:var(--bad)}.cd .btn{margin-top:6px}
 </style>
 <div id="fab"><button id="gear" aria-label="الإعدادات" title="الإعدادات">⚙</button><button id="bGuide" aria-label="دليل الاستخدام" title="دليل الاستخدام">📘</button><button id="bNews" aria-label="ما الجديد" title="ما الجديد">🆕<i class="dot" id="newDot" hidden></i></button></div>
 <div id="mod" hidden><div class="card"><button id="mx" aria-label="إغلاق">✕</button><div id="mb"></div></div></div>
@@ -207,7 +219,7 @@ function speak(text,lang,done){
  if(playClip(t,done,my,null,lang))return;
  if(!syn){warn('متصفحك لا يدعم النطق. جرّب Chrome أو Safari.');return}
  const u=mkU(t,lang);u.onend=()=>{if(my===tok&&done)done()};u.onerror=e=>{if(!benign(e))fail(e)};fire(u,my)}
-function stop(){playing=false;tok++;mixOff();try{if(src){src.onended=null;src.stop()}}catch(e){}src=null;if(syn)syn.cancel();$$('.s.playing').forEach(e=>e.classList.remove('playing'));plbl('▶ شغّل الكل')}
+function stop(){lastHl=0;playing=false;tok++;mixOff();try{if(src){src.onended=null;src.stop()}}catch(e){}src=null;if(syn)syn.cancel();$$('.s.playing').forEach(e=>e.classList.remove('playing'));plbl('▶ شغّل الكل')}
 const plbl=t=>{const p=$('#pPlay');if(p)p.textContent=t};
 
 /* --- time-stretch (WSOLA) so speed changes keep the pitch --- */
@@ -249,7 +261,7 @@ async function startMix(fromK,frac){const my=tok,gen=++mix.gen;const sr=AC.sampl
  if(old)URL.revokeObjectURL(old);msSetup();return true}
 PA.onplay=()=>{if(mix.on){plbl('⏸ إيقاف مؤقت');try{navigator.mediaSession.playbackState='playing'}catch(e){}}};
 PA.onpause=()=>{if(mix.on&&!PA.ended){plbl('▶ تابع');try{navigator.mediaSession.playbackState='paused'}catch(e){}}};
-PA.onended=()=>{if(mix.on)stop()};
+PA.onended=()=>{if(mix.on){heardEnd();stop()}};
 PA.ontimeupdate=()=>{if(!mix.on)return;const t=PA.currentTime,cs=mix.cues;let i=mix.ci;if(!(cs[i]&&t>=cs[i].t0&&t<cs[i].t1)){i=cs.findIndex(c=>t>=c.t0&&t<c.t1);if(i<0)return;mix.ci=i;hl(cs[i].s)}
  try{if(PA.duration)navigator.mediaSession.setPositionState({duration:PA.duration,position:Math.min(t,PA.duration),playbackRate:1})}catch(e){}};
 function msSetup(){if(!('mediaSession' in navigator))return;const ms=navigator.mediaSession;
@@ -286,8 +298,8 @@ function render(){stop();let m;document.body.classList.toggle('lesson',/^u6p1$/.
  if(m=H.match(/^u(\d+)p(\d)$/))app.innerHTML=(m[1]==6&&m[2]==1)?lesson():soon(+m[1],+m[2]);
  else if(m=H.match(/^u(\d+)$/))app.innerHTML=unit(+m[1]);else if(H==='syl')app.innerHTML=syl();else app.innerHTML=home();
  if(m&&m[1]==6&&m[2]==1)init()}
-const home=()=>`<header><h1>قصص المنهج</h1><p>اختر الوحدة. المتاح الآن: الوحدة 6، الجزء 1.</p></header>${countdown()}<div class="ugrid">`+Array.from({length:12},(_,i)=>i+1).map(n=>`<button class="unit ${n==6?'ready':''}" data-go="u${n}"><b>Unit ${n}</b><small class="en" style="text-align:center">${TITLES[n]||''}</small><small>${n==6?'متاح':'قريبًا'}</small></button>`).join('')+`<button class="unit story" data-go="syl"><b>📖 القصة</b><small>قصة المنهج المقررة</small><small>قريبًا</small></button></div>`;
-const unit=n=>`<button class="back" data-go="home">→ كل الوحدات</button><header><h1>Unit ${n}</h1>${TITLES[n]?`<p class="en" style="text-align:center">${TITLES[n]}</p>`:''}</header><div class="ugrid">`+[1,2].map(p=>{const r=n==6&&p==1;return `<button class="unit ${r?'ready':''}" data-go="u${n}p${p}"><b>Part ${p}</b><small class="en" style="text-align:center">${(PARTS[n]||[])[p-1]||''}</small><small>${r?'متاح':'قريبًا'}</small></button>`}).join('')+'</div>';
+const home=()=>`<header><h1>قصص المنهج</h1><p>اختر الوحدة. المتاح الآن: الوحدة 6، الجزء 1.</p></header>${homeBanner()}${countdown()}<div class="ugrid">`+Array.from({length:12},(_,i)=>i+1).map(n=>`<button class="unit ${n==6?'ready':''}" data-go="u${n}"><b>Unit ${n}</b><small class="en" style="text-align:center">${TITLES[n]||''}</small><small>${n==6?'متاح':'قريبًا'}</small></button>`).join('')+`<button class="unit story" data-go="syl"><b>📖 القصة</b><small>قصة المنهج المقررة</small><small>قريبًا</small></button></div>`;
+const unit=n=>`<button class="back" data-go="home">→ كل الوحدات</button><header><h1>Unit ${n}</h1>${TITLES[n]?`<p class="en" style="text-align:center">${TITLES[n]}</p>`:''}</header><div class="ugrid">`+[1,2].map(p=>{const r=n==6&&p==1;return `<button class="unit ${r?'ready':''}" data-go="u${n}p${p}"><b>Part ${p}</b><small class="en" style="text-align:center">${(PARTS[n]||[])[p-1]||''}</small><small>${r?'متاح':'قريبًا'}</small>${r?`<small>${pctNow()}% · ${roundLbl()}${rdN()>1?' · مراجعات '+(rdN()-1):''}</small>`:''}</button>`}).join('')+'</div>';
 const syl=()=>`<button class="back" data-go="home">→ كل الوحدات</button><header><h1>📖 القصة</h1><p>قصة المنهج المقررة</p></header><div class="soon"><h2>المحتوى قريبًا</h2><p class="meta">سنضيف هنا قصة المنهج المقررة.</p></div>`;
 function countdown(){const n=new Date(),y=n.getMonth()<5?n.getFullYear():n.getFullYear()+1;if(n.getMonth()===5)return `<div class="cd"><b>🔥 شهر الامتحانات بدأ</b><small>بالتوفيق، أنت جاهز</small></div>`;
  const t=new Date(y,5,1),d=Math.ceil((t-n)/864e5),w=Math.floor(d/7);return `<div class="cd"><b>⏳ باقي ${d} يوم</b><small>على شهر 6 (شهر الامتحانات) · حوالي ${w} أسبوع</small></div>`}
@@ -298,9 +310,10 @@ const saHTML=()=>`<details class="dg" data-k="sa"><summary>المرادفات و
 const cmpHTML=()=>`<details class="dg" data-k="cmp"><summary>الفروق اللغوية (${D.notice.length})</summary><div class="cmps">${D.notice.map(n=>`<div class="cols c${n.length}">${n.map(([e,a,ex,exa],i)=>`<div class="col k${i}"><button class="cw" data-say="${esc(e)}">${esc(e)} 🔊</button><div class="cm">${esc(a)}</div><button class="ce" data-say="${esc(ex.replace(/[{}]/g,''))}">${esc(ex).replace(/\{(.+?)\}/g,'<u>$1</u>')}</button><div class="cea">${esc(exa)}</div></div>`).join('')}</div>`).join('')}</div></details>`;
 function lesson(){
  return `<button class="back" data-go="u6">→ Unit 6</button><header><h1 class="en" style="text-align:center">An Embarrassing Moment</h1><p>الوحدة 6 · الجزء 1 · ${S.length} جملة بالصوت + مفردات + اختبار</p></header><div id="warn"></div>
- <nav class="tabs"><button data-v="story" class="on">📖 القصة</button><button data-v="cards">🃏 كروت</button><button data-v="quiz">🎯 اختبار</button><button data-v="words">🔤 قاموس</button></nav>
+ <nav class="tabs"><button data-v="story" class="on">📖 القصة</button><button data-v="cards">🃏 كروت</button><button data-v="quiz">🎯 اختبارات</button><button data-v="words">🔤 قاموس</button></nav>
  <section id="story" class="view on">
   <details class="about" id="aboutD"><summary>📌 نبذة عن القصة</summary><p>أحمد شاب معروف برعونته، وفترة من القلق جعلته يبتعد عن الناس. تدعوه صديقته المقربة سارة إلى عشاء للاحتفال بترقية روان، فيوافق بعد إلحاح. تمر السهرة بشكل رائع، ثم تقلبها حركة واحدة من يده. فهل ستنتهي صداقتهم؟ وماذا سيفعل أحمد بعد أصعب موقف في حياته؟</p><b>الأحداث:</b><ul>${D.story.map(p=>`<li><b>${p.kind}:</b> ${p.title}</li>`).join('')}</ul><p class="legend">الأخضر: كلمات الدرس. الأزرق: كلمات مضافة. اضغط أي كلمة إنجليزية فتُنطق فورًا.</p></details>
+  <div id="ptsBar" class="ptsbar"></div><div id="pgBox" class="pgbox"></div>
   <div class="arc" id="arc"></div>
   <div class="tools"><button class="pill" id="tAr">🙈 إخفاء العربي</button><button class="pill" id="tFav">⭐ المفضلة فقط</button><span class="meta" id="favN"></span></div>
   <div id="list"></div>
@@ -309,7 +322,7 @@ function lesson(){
   <div class="nt"><b>ملاحظات على الكتاب</b>${D.notes.map(n=>`<div>• ${n}</div>`).join('')}</div>
  </section>
  <section id="cards" class="view"><div id="cardsBox"></div></section>
- <section id="quiz" class="view"><div class="score"><span>✅ <b id="qOk">0</b></span><span>❌ <b id="qNo">0</b></span><span>🔥 <b id="qSt">0</b></span></div><div class="q"><div class="qq" id="qEn"></div><div class="ar" id="qAr"></div><div class="opts" id="qOpts"></div><div class="row"><button class="btn alt" id="qSay">🔊 اسمع</button><button class="btn" id="qNext" style="display:none">التالي ←</button></div></div></section>
+ <section id="quiz" class="view"><div id="qMenu"></div><div id="qRes" hidden></div><div id="qRun" hidden><div class="row"><button class="btn alt" data-x="qback">→ الاختبارات</button><span class="meta" id="qProg"></span></div><div class="score"><span>✅ <b id="qOk">0</b></span><span>❌ <b id="qNo">0</b></span><span>🔥 <b id="qSt">0</b></span></div><div class="q"><div class="qq" id="qEn"></div><div class="ar" id="qAr"></div><div class="opts" id="qOpts"></div><div class="typed" id="qTy" hidden><input id="qIn" dir="ltr" autocomplete="off" autocapitalize="off" placeholder="اكتب الكلمة بالإنجليزي"><button class="btn" data-x="qchk">تأكيد</button></div><div class="row"><button class="btn alt" id="qSay">🔊 اسمع</button><button class="btn" id="qNext" style="display:none">التالي ←</button></div></div></div></section>
  <section id="words" class="view"><p class="meta">اضغط على عنوان الجدول ثم على الكلمة لتسمعها.</p><div id="wordsBox"></div></section>
  <div id="sp" hidden><b>⚙ الإعدادات</b>
   <label>الصوت الإنجليزي<select id="vSrc">${REC.map(k=>`<option value="${k}">${AV[k]||k}</option>`).join('')}<option value="dev">صوت الجهاز</option></select></label>
@@ -331,17 +344,17 @@ function lesson(){
 let fav=new Set(store.get('fav',[])),onlyFav=false;
 function renderList(){let h='',cur=-1;
  S.forEach(s=>{if(onlyFav&&!fav.has(s.n))return;
-  if(s.pi!==cur){cur=s.pi;const p=D.story[s.pi];h+=`<div class="sec" id="sec${s.pi}"><span class="ic">${ICONS[p.kind]||'📖'}</span><div><h2>${p.kind}: ${p.title}</h2><small>${p.en}</small></div></div>`}
+  if(s.pi!==cur){cur=s.pi;const p=D.story[s.pi];h+=`<div class="sec" id="sec${s.pi}"><span class="ic">${ICONS[p.kind]||'📖'}</span><div><h2>${p.kind}: ${p.title}</h2><small>${p.en}</small></div><span class="pgc"><button class="pill ${pgd().includes(s.pi)?'dn':''}" data-x="pg|${s.pi}">${pgd().includes(s.pi)?'✅ تمّت':'✓ خلّصت الفقرة'}</button><button class="pill" data-x="pgr|${s.pi}" aria-label="تصفير">↺</button></span></div>`}
   h+=`<div class="s" id="s${s.n}" data-n="${s.n}"><div class="top"><span class="n">${s.n}</span><div class="en">${rich(s.en)}</div></div><div class="arw"><div class="ar">${esc(s.ar)}${s.note?`<span class="note">(${esc(s.note)})</span>`:''}</div></div>
   <div class="acts"><button class="ib" data-a="en">🔊 EN</button><button class="ib" data-a="ar">🔊 AR</button><button class="ib" data-a="from">▶ من هنا</button><button class="ib" data-a="show" title="يظهر أو يخفي ترجمة هذه الجملة فقط">👁 الترجمة</button><button class="ib fav ${fav.has(s.n)?'on':''}" data-a="fav">★</button></div></div>`});
  $('#list').innerHTML=h||'<p class="meta">لم تضف جملًا إلى المفضلة بعد ⭐</p>';$('#favN').textContent=fav.size?`${fav.size} في المفضلة`:'';arc()}
-function arc(){const seen=store.get('seen',[]);$('#arc').innerHTML=D.story.map((p,i)=>{const L=S.filter(s=>s.pi===i);const k=L.filter(s=>seen.includes(s.n)).length;
+function arc(){const seen=store.get('seen',[]);$('#arc').innerHTML=D.story.map((p,i)=>{const L=S.filter(s=>s.pi===i);const hd=hdS(),dn=pgd().includes(i),k=dn?L.length:L.filter(s=>seen.includes(s.n)||hd.has(s.n)).length;
  return `<button data-sec="${i}"><span class="ic">${ICONS[p.kind]||'📖'}</span><b>${p.kind}</b><small>${p.en}</small><div class="bar"><i style="width:${k/L.length*100}%"></i></div></button>`}).join('')}
 function markSeen(n){const a=new Set(store.get('seen',[]));if(!a.has(n)){a.add(n);store.set('seen',[...a]);arc()}}
 const list=()=>S.filter(s=>!onlyFav||fav.has(s.n));
 let curN=0,Qi=[],qp=0,infl=0,pt=0;
 function hl(s){$$('.s.playing').forEach(e=>e.classList.remove('playing'));const el=$('#s'+s.n);if(el){el.classList.add('playing');el.scrollIntoView({block:'center',behavior:'smooth'})}
- curN=s.n;markSeen(s.n)}
+ curN=s.n;markSeen(s.n);heardPass(s)}
 function startPlay(fromN){stop();const L=list();let i=L.findIndex(s=>s.n>=fromN);if(i<0)i=0;const mode=$('#pMode').value;Qi=[];
  for(let k=i;k<L.length;k++){const s=L[k];if(mode!=='ar')Qi.push({s,l:'en',t:plain(s.en)});if(mode!=='en')Qi.push({s,l:'ar',t:s.ar})}
  qp=0;infl=0;playing=true;pt=tok;plbl('⏸ إيقاف مؤقت');const my=tok;
@@ -351,14 +364,14 @@ function startPlay(fromN){stop();const L=list();let i=L.findIndex(s=>s.n>=fromN)
    startMix(0,0).then(ok=>{if(ok===false&&my===tok)deviceStart(my)})})}
  else if(mode!=='en'&&arRec()&&!bufA){loadAr().then(()=>deviceStart(my))}else deviceStart(my)}
 function deviceStart(my){if(my!==tok)return;const mode=$('#pMode').value;if(AC&&((!engDev()&&buf[0])||(mode!=='en'&&arRec()&&bufA)))chain(pt);else{pump(true);loadAud(0)}}
-function chain(my){if(!playing||my!==tok)return;if(qp>=Qi.length){stop();return}
+function chain(my){if(!playing||my!==tok)return;if(qp>=Qi.length){heardEnd();stop();return}
  const it=Qi[qp++],nx=Qi[qp];let fired=0;const go=()=>{if(fired||my!==tok)return;fired=1;chain(my)};
  const d=playClip(it.t,go,my,()=>hl(it.s),it.l);if(d){if(nx&&nx.l==='ar'&&!arRec())setTimeout(go,Math.max(0,d*1000-200));return}
  const u=mkU(it.t,it.l);u.onstart=()=>{if(my===tok)hl(it.s)};u.onend=go;u.onerror=e=>{if(!benign(e)&&my===tok){fail(e);go()}};fire(u,my)}
 function pump(first){const my=pt;
  while(playing&&my===tok&&qp<Qi.length&&infl<4){const it=Qi[qp++];const u=mkU(it.t,it.l);infl++;
   u.onstart=()=>{if(my===tok)hl(it.s)};
-  u.onend=()=>{infl--;if(my!==tok)return;if(qp>=Qi.length&&infl===0){stop();return}pump()};
+  u.onend=()=>{infl--;if(my!==tok)return;if(qp>=Qi.length&&infl===0){heardEnd();stop();return}pump()};
   u.onerror=e=>{infl--;if(benign(e)||my!==tok)return;fail(e);pump()};
   if(first&&qp===1)fire(u,my);else{try{syn.speak(u)}catch(e){}}}}
 const step=()=>{};
@@ -384,30 +397,200 @@ function cardView(){const g=G()[cg];let h=`<div class="row"><button class="btn a
  <div class="row"><button class="btn no" data-act="cno">لسه مش حافظها</button><button class="btn" data-act="cok">حافظها ✓</button></div><div class="row"><button class="btn alt" data-act="creset">🔄 ابدأ من جديد (من أول كارت)</button>${w[2]?`<button class="btn no" data-act="cdel">🗑 احذف الكارت</button>`:''}</div><div class="meta">محفوظ: ${g.w.filter(w=>knownOf(g.name).includes(w[0])).length} من ${g.w.length}</div>`}
  $('#cardsBox').innerHTML=h}
 
-/* quiz */
+/* ---------- progress, rounds, points, badges ---------- */
+const NP=D.story.length,PIDX=D.story.map((_,i)=>S.filter(s=>s.pi===i).map(s=>s.n));
+const LV=[[0,'مبتدئ'],[40,'متحمّس'],[120,'مثابر'],[250,'شاطر'],[450,'محترف'],[700,'نجم'],[1000,'أسطورة']];
+const lvOf=p=>{let i=0;LV.forEach((l,k)=>{if(p>=l[0])i=k});return i};
+const addPts=n=>{const o=lvOf(store.get('pts',0));store.set('pts',store.get('pts',0)+n);const nw=lvOf(store.get('pts',0));touchDay();if(nw>o)setTimeout(()=>toast('🎉 وصلت مستوى '+(nw+1)+': '+LV[nw][1],3200),400);paintPts()};
+function touchDay(){const d=store.get('days',[]),t=dayStr();if(!d.includes(t)){d.push(t);store.set('days',d.slice(-400));badges()}}
+function streak(){const d=new Set(store.get('days',[]));let n=0,c=dayStr();if(!d.has(c))c=addDays(c,-1);while(d.has(c)){n++;c=addDays(c,-1)}return n}
+const pgd=()=>store.get('pgd',[]),hdS=()=>new Set(store.get('hd',[])),rdN=()=>store.get('rd',0);
+const pnT=()=>Object.values(store.get('pn',{})).reduce((a,b)=>a+b,0);
+const roundLbl=()=>rdN()===0?'القراءة الأولى':'مراجعة رقم '+rdN();
+const pctNow=()=>Math.round(pgd().length/NP*100);
+const BADGES=[['first','🌱','أول فقرة','خلّصت أول فقرة',()=>pnT()>=1],['five','📚','5 فقرات','خلّصت 5 فقرات',()=>pnT()>=5],['story','🏁','خلّصت القصة','أول قراءة كاملة 100%',()=>rdN()>=1],
+ ['rev1','🔁','أول مراجعة','خلّصت جولة مراجعة',()=>rdN()>=2],['rev3','💎','3 مراجعات','خلّصت 3 جولات مراجعة',()=>rdN()>=4],['s3','🔥','3 أيام','3 أيام ورا بعض',()=>streak()>=3],['s7','🏆','أسبوع كامل','7 أيام ورا بعض',()=>streak()>=7],
+ ['q90','🎯','فوق 90%','أكتر من 90% في 10 أسئلة',()=>0],['st10','⚡','10 ورا بعض','10 إجابات صح ورا بعض',()=>0],['ex90','🎓','امتحان 90%','امتحان شامل فوق 90%',()=>0],
+ ['mg5','🧩','5 أخطاء اتصلّحت','شلت 5 أسئلة من أخطائك',()=>store.get('mgrad',0)>=5],['pre','🔮','فهمت القصة','نتيجتك بعد القصة أحسن من قبلها',()=>{const p=store.get('pre',{});return p.a&&p.b&&p.a.s>p.b.s}],['w5','✏️','5 كلمات مضافة','ضفت 5 كلمات بإيدك',()=>mineList().length>=5],['ed','📅','حددت الامتحان','حطيت تاريخ امتحان المستر',()=>!!store.get('exd','')]];
+function badge(id){const b=store.get('bdg',[]);if(b.includes(id))return;b.push(id);store.set('bdg',b);const x=BADGES.find(y=>y[0]===id);if(x){addPts(10);setTimeout(()=>toast(x[1]+' شارة جديدة: '+x[2],3000),900)}}
+function badges(){BADGES.forEach(b=>{try{if(b[4]())badge(b[0])}catch(e){}})}
+const CH=['برافو عليك 👏','شغل ممتاز، كمّل 💪','فقرة كمان في الجيب ✅','إنت ماشي صح 🌟','كده بتتقدّم بسرعة 🚀','عظمة، استمر 👌','مجهودك باين 🙌'];
+const CH9=['🏆 فوق 90%! مستواك عالي جدًا','🌟 ممتاز! إنت جاهز','🔥 أداء أسطوري، كمّل'];
+const cheerTxt=hi=>hi?pick1(CH9):pick1(CH);const cheer=hi=>toast(cheerTxt(hi),3000);
+function paintPts(){const e=$('#ptsBar');if(!e)return;const p=store.get('pts',0),l=lvOf(p),n=LV[l+1];
+ e.innerHTML=`<button class="pill" data-x="bdg">⭐ ${p} نقطة</button><button class="pill" data-x="bdg">🎖 مستوى ${l+1}: ${LV[l][1]}</button><button class="pill" data-x="bdg">🔥 ${streak()} يوم</button><button class="pill" data-x="bdg">🏅 ${store.get('bdg',[]).length}/${BADGES.length}</button>${n?`<small class="meta">باقي ${n[0]-p} نقطة للمستوى الجاي</small>`:''}`;
+ const g=$('#pgBox');if(g)g.innerHTML=`<div class="pgl"><b>التقدّم: ${pctNow()}%</b><span>${roundLbl()}</span><span>مراجعات مكتملة: ${Math.max(0,rdN()-1)}</span></div><div class="bar big"><i style="width:${pctNow()}%"></i></div><div class="row"><button class="pill" data-x="rst">↺ صفّر القصة كلها</button></div>`}
+function bdgModal(){const b=store.get('bdg',[]);openMod(`<h2>🎖 إنجازاتي</h2><p>${store.get('pts',0)} نقطة · مستوى ${lvOf(store.get('pts',0))+1} (${LV[lvOf(store.get('pts',0))][1]}) · ${streak()} يوم ورا بعض</p><div class="bdg">${BADGES.map(x=>`<div class="${b.includes(x[0])?'on':''}"><span>${x[1]}</span><b>${x[2]}</b><small>${x[3]}</small></div>`).join('')}</div><h3>إزاي بتكسب نقاط؟</h3><ul><li>فقرة جديدة: 10</li><li>خلّصت جولة: 50 (القراءة الأولى 100)</li><li>كل إجابة صح: 1، و10 فوق 90% في 10 أسئلة</li><li>شلت سؤال من أخطائك: 5</li><li>كل شارة: 10</li></ul>`)}
+function paraDone(pi,auto){const d=pgd();if(d.includes(pi))return;d.push(pi);store.set('pgd',d);const pn=store.get('pn',{});pn[pi]=(pn[pi]||0)+1;store.set('pn',pn);
+ const hs=hdS();PIDX[pi].forEach(n=>hs.add(n));store.set('hd',[...hs]);
+ const pp=store.get('pgp',[]);if(!pp.includes(pi)){pp.push(pi);store.set('pgp',pp);addPts(10)}
+ touchDay();badges();
+ if(d.length>=NP){const first=rdN()===0;store.set('rd',rdN()+1);store.set('pgd',[]);store.set('hd',[]);store.set('pgp',[]);addPts(first?100:50);badges();
+  setTimeout(()=>openMod(`<h2>🏁 ${first?'خلّصت القصة 100%':'خلّصت جولة مراجعة'}</h2><p>${cheerTxt(true)}</p><p>${first?'من دلوقتي بتبدأ جولات المراجعة، وكل جولة بتبدأ من صفر. وجرّب «أسئلة بعد القصة» من تبويب الاختبارات.':'جولة جديدة بدأت من صفر.'}</p>`),300)}
+ else toast((auto?'✅ خلّصت الفقرة تلقائي: ':'✅ ')+cheerTxt(false),2600);
+ renderList();paintPts()}
+function paraUndo(pi){store.set('pgd',pgd().filter(x=>x!==pi));const pn=store.get('pn',{});if(pn[pi])pn[pi]--;store.set('pn',pn);renderList();paintPts()}
+function paraReset(pi){if(!confirm('تصفّر تقدّم الفقرة دي؟'))return;store.set('pgd',pgd().filter(x=>x!==pi));const hs=hdS();PIDX[pi].forEach(n=>hs.delete(n));store.set('hd',[...hs]);const sn=new Set(store.get('seen',[]));PIDX[pi].forEach(n=>sn.delete(n));store.set('seen',[...sn]);const pp=store.get('pgp',[]);store.set('pgp',pp.filter(x=>x!==pi));renderList();paintPts()}
+function storyReset(){if(!confirm('تصفّر التقدّم في القصة كلها؟ النقاط والشارات هتفضل زي ما هي.'))return;['pgd','hd','pgp','seen'].forEach(k=>store.set(k,[]));store.set('pn',{});store.set('rd',0);renderList();paintPts()}
+let lastHl=0;
+function heardAdd(n){const hs=hdS();if(hs.has(n))return;hs.add(n);store.set('hd',[...hs]);const s=S[n-1];if(!s)return;const pi=s.pi;if(!pgd().includes(pi)&&PIDX[pi].every(x=>hs.has(x)))paraDone(pi,true);else arc()}
+const heardPass=s=>{if(lastHl&&lastHl!==s.n)heardAdd(lastHl);lastHl=s.n};
+const heardEnd=()=>{if(lastHl){heardAdd(lastHl);lastHl=0}};
+
+/* ---------- quiz engine: quick, typed, story questions, mistakes, exam ---------- */
 const core=D.vocab.filter(g=>!g.extra&&!['Invitation'].includes(g.name)).flatMap(g=>g.w);
 const terms=[...new Set(S.flatMap(s=>[...s.en.matchAll(/\*\*(.+?)\*\*/g)].map(m=>m[1].replace(/[.,;:!?"“”]/g,'').trim()).filter(t=>t&&!/\s/.test(t)&&/^[A-Za-z\-]+$/.test(t)).map(t=>t.toLowerCase())))];
-let qa={ok:0,no:0,st:0},Q=null,qDone=false;
-function qNew(){qDone=false;$('#qNext').style.display='none';const r=Math.random();let q;
- if(r<.4){let s,parts,idxs;do{s=S[Math.random()*S.length|0];parts=s.en.split(/(\*\*.+?\*\*)/);idxs=parts.map((p,i)=>p.startsWith('**')&&/^[A-Za-z\-]+$/.test(p.slice(2,-2).replace(/[.,;:!?"“”]/g,''))?i:-1).filter(i=>i>=0)}while(!idxs.length);
-  const k=idxs[Math.random()*idxs.length|0],ans=parts[k].slice(2,-2);
-  const html=parts.map((p,i)=>i===k?'<span class="blank">&nbsp;&nbsp;؟&nbsp;&nbsp;</span>':p.startsWith('**')?esc(p.slice(2,-2)):esc(p.replace(/\+\+/g,''))).join('');
-  q={html:`<div class="en">${html}</div>`,ar:s.ar,ans,o:shuffle([ans,...shuffle(terms.filter(t=>t!==ans.toLowerCase())).slice(0,3)]),say:s.en,rev:`<div class="en">${rich(s.en)}</div>`}}
- else if(r<.7){const w=core[Math.random()*core.length|0],toAr=Math.random()<.5;
-  q=toAr?{html:`<div class="en">${esc(w[0])}</div>`,ar:'ما معناها؟',ans:w[1],o:shuffle([w[1],...shuffle([...new Set(core.map(x=>x[1]))].filter(x=>x!==w[1])).slice(0,3)]),say:w[0]}
-   :{html:`<div dir="rtl">${esc(w[1])}</div>`,ar:'ما الكلمة الإنجليزية؟',ans:w[0],o:shuffle([w[0],...shuffle([...new Set(core.map(x=>x[0]))].filter(x=>x!==w[0])).slice(0,3)]),say:w[0]}}
- else if(r<.85){const [w,a,t,bad]=D.pairs[Math.random()*D.pairs.length|0];q={html:`<div class="en"><b>${t=='s'?'Synonym':'Antonym'}</b> of: ${esc(w)}</div>`,ar:t=='s'?'اختر المرادف':'اختر المضاد',ans:a,o:shuffle([a,...shuffle(bad).slice(0,3)]),say:w}}
- else{const [t,a,...bad]=D.gaps[Math.random()*D.gaps.length|0];q={html:`<div class="en">${esc(t).replace('____','<span class="blank">&nbsp;&nbsp;؟&nbsp;&nbsp;</span>')}</div>`,ar:'اختر الأنسب',ans:a,o:shuffle([a,...bad]),say:t.replace('____',a)}}
- Q=q;$('#qEn').innerHTML=q.html;$('#qAr').textContent=q.ar;$('#qOpts').innerHTML=q.o.map((o,i)=>`<button data-o="${i}" class="en">${esc(o)}</button>`).join('')}
-function answer(b){if(qDone)return;qDone=true;const ok=b.textContent===Q.ans;
- if(ok){qa.ok++;qa.st++;b.classList.add('ok')}else{qa.no++;qa.st=0;b.classList.add('xo');$$('#qOpts button').forEach(x=>{if(x.textContent===Q.ans)x.classList.add('ok')})}
- $('#qOk').textContent=qa.ok;$('#qNo').textContent=qa.no;$('#qSt').textContent=qa.st;if(Q.rev)$('#qEn').innerHTML=Q.rev;speak(Q.say,'en');$('#qNext').style.display=''}
+const pick1=a=>a[Math.random()*a.length|0];
+function mkBlank(){let s,parts,idxs;do{s=pick1(S);parts=s.en.split(/(\*\*.+?\*\*)/);idxs=parts.map((p,i)=>p.startsWith('**')&&/^[A-Za-z\-]+$/.test(p.slice(2,-2).replace(/[.,;:!?"“”]/g,''))?i:-1).filter(i=>i>=0)}while(!idxs.length);
+ const k=pick1(idxs),ans=parts[k].slice(2,-2);
+ const html=parts.map((p,i)=>i===k?'<span class="blank">&nbsp;&nbsp;؟&nbsp;&nbsp;</span>':p.startsWith('**')?esc(p.slice(2,-2)):esc(p.replace(/\+\+/g,''))).join('');
+ return {kind:'blank',html:`<div class="en">${html}</div>`,ar:s.ar,ans,o:shuffle([ans,...shuffle(terms.filter(t=>t!==ans.toLowerCase())).slice(0,3)]),say:s.en,rev:`<div class="en">${rich(s.en)}</div>`,typed:1}}
+function mkWord(toAr){const w=pick1(core);
+ return toAr?{kind:'wen',html:`<div class="en">${esc(w[0])}</div>`,ar:'ما معناها؟',ans:w[1],o:shuffle([w[1],...shuffle([...new Set(core.map(x=>x[1]))].filter(x=>x!==w[1])).slice(0,3)]),say:w[0]}
+ :{kind:'war',html:`<div dir="rtl">${esc(w[1])}</div>`,ar:'ما الكلمة الإنجليزية؟',ans:w[0],o:shuffle([w[0],...shuffle([...new Set(core.map(x=>x[0]))].filter(x=>x!==w[0])).slice(0,3)]),say:w[0],typed:1}}
+function mkPair(){const [w,a,t,bad]=pick1(D.pairs);return {kind:'pair',html:`<div class="en"><b>${t=='s'?'Synonym':'Antonym'}</b> of: ${esc(w)}</div>`,ar:t=='s'?'اختر المرادف':'اختر المضاد',ans:a,o:shuffle([a,...shuffle(bad).slice(0,3)]),say:w}}
+function mkGap(){const [t,a,...bad]=pick1(D.gaps);return {kind:'gap',html:`<div class="en">${esc(t).replace('____','<span class="blank">&nbsp;&nbsp;؟&nbsp;&nbsp;</span>')}</div>`,ar:'اختر الأنسب',ans:a,o:shuffle([a,...bad]),say:t.replace('____',a)}}
+function mkQ(typed){const r=Math.random();if(typed)return r<.5?mkBlank():mkWord(false);return r<.4?mkBlank():r<.7?mkWord(Math.random()<.5):r<.85?mkPair():mkGap()}
+const qid=q=>q.kind+'|'+q.ans+'|'+q.html.replace(/<[^>]+>/g,'').slice(0,60);
+let QM=null,Q=null,qDone=false;
+const dayStr=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return dayStr(d)};
+const mistList=()=>store.get('mist',[]);
+function mistWrong(q){const m=mistList(),id=qid(q),i=m.findIndex(x=>x.id===id);if(i>=0){m[i].ok=0;m[i].due=dayStr()}else m.push({id,q,ok:0,due:dayStr()});store.set('mist',m)}
+function mistRight(q){const m=mistList(),id=qid(q),i=m.findIndex(x=>x.id===id);if(i<0)return false;const x=m[i];if(x.due>dayStr())return false;x.ok++;
+ if(x.ok>=3){m.splice(i,1);store.set('mist',m);addPts(5);store.set('mgrad',store.get('mgrad',0)+1);return 'grad'}x.due=addDays(dayStr(),x.ok===1?1:3);store.set('mist',m);return true}
+const mistDue=()=>mistList().filter(x=>x.due<=dayStr());
+function qHome(){QM=null;$('#qRun').hidden=true;$('#qRes').hidden=true;const m=$('#qMenu');m.hidden=false;const md=mistDue().length,ml=mistList().length,pre=store.get('pre',{});
+ m.innerHTML=examBox()+`<div class="gl tm">
+ <button class="gb" data-x="qs|quick"><b>🎯 اختبار سريع</b><small>أسئلة متنوعة بلا نهاية</small></button>
+ <button class="gb" data-x="qs|typed"><b>⌨️ اختبار بالكتابة</b><small>اكتب الكلمة بنفسك</small></button>
+ <button class="gb" data-x="pq|b"><b>🔮 أسئلة قبل القصة</b><small>${pre.b?`خمّنت ${pre.b.s} من 5`:'خمّن قبل ما تقرأ'}</small></button>
+ <button class="gb" data-x="pq|a"><b>✅ أسئلة بعد القصة</b><small>${pre.a?`جاوبت ${pre.a.s} من 5`:'جاوب بعد ما تخلّص'}</small></button>
+ <button class="gb" data-x="qs|mist"><b>🧩 امتحان من أخطائي</b><small>${md?md+' سؤال مستحق دلوقتي':ml?'مفيش مستحق النهارده':'لسه مفيش أخطاء'}</small></button>
+ <button class="gb" data-x="mc"><b>🃏 كروت من أخطائي</b><small>${ml} كارت</small></button>
+ <button class="gb" data-x="qs|exam"><b>📝 امتحان شامل</b><small>20 سؤال من كل حاجة</small></button></div>
+ ${planBox()}`}
+function qs(mode){QM={mode,ok:0,no:0,st:0,n:0,total:mode==='exam'?20:Infinity,win:[],list:null};
+ if(mode==='mist'){const d=shuffle(mistDue()).slice(0,20);if(!d.length){toast('مفيش أسئلة مستحقة دلوقتي');QM=null;return}QM.list=d.map(x=>x.q);QM.total=QM.list.length}
+ $('#qMenu').hidden=true;$('#qRes').hidden=true;$('#qRun').hidden=false;qNew()}
+function qNew(){qDone=false;$('#qNext').style.display='none';const t=QM.mode==='typed';
+ Q=QM.list?QM.list[QM.n]:mkQ(t);const q=Q;
+ $('#qEn').innerHTML=q.html;$('#qAr').textContent=q.ar;$('#qProg').textContent=QM.total===Infinity?'':(QM.n+1)+' / '+QM.total;
+ $('#qOk').textContent=QM.ok;$('#qNo').textContent=QM.no;$('#qSt').textContent=QM.st;
+ const ty=t&&q.typed;$('#qTy').hidden=!ty;$('#qOpts').hidden=!!ty;
+ if(ty){$('#qIn').value='';$('#qIn').disabled=false;setTimeout(()=>$('#qIn').focus(),50)}
+ else $('#qOpts').innerHTML=q.o.map((o,i)=>`<button data-o="${i}" class="en">${esc(o)}</button>`).join('')}
+const normT=t=>t.toLowerCase().replace(/[.,;:!?"“”']/g,'').replace(/\s+/g,' ').trim();
+function grade(ok){qDone=true;const m=QM,q=Q;
+ if(ok){m.ok++;m.st++;addPts(1);if(mistRight(q)==='grad')toast('🎓 الكلمة دي اتشالت من أخطائك')}
+ else{m.no++;m.st=0;mistWrong(q)}
+ m.win.push(ok?1:0);if(m.win.length>10)m.win.shift();m.n++;
+ $('#qOk').textContent=m.ok;$('#qNo').textContent=m.no;$('#qSt').textContent=m.st;if(q.rev)$('#qEn').innerHTML=q.rev;speak(q.say,'en');
+ if(m.st===10)badge('st10');
+ if((m.mode==='quick'||m.mode==='typed')&&m.n%10===0){const s=m.win.reduce((a,b)=>a+b,0);if(s>=9){addPts(10);badge('q90');cheer(true)}else if(s>=7)toast('👏 كويس، كمّل')}
+ if(m.n>=m.total){$('#qNext').textContent='النتيجة ←'}else $('#qNext').textContent='التالي ←';$('#qNext').style.display=''}
+function answer(b){if(qDone)return;const ok=b.textContent===Q.ans;b.classList.add(ok?'ok':'xo');if(!ok)$$('#qOpts button').forEach(x=>{if(x.textContent===Q.ans)x.classList.add('ok')});grade(ok)}
+function typedCheck(){if(qDone)return;const v=$('#qIn').value;if(!v.trim())return;const ok=normT(v)===normT(Q.ans);$('#qIn').disabled=true;
+ $('#qOpts').hidden=false;$('#qOpts').innerHTML=`<div class="tyr ${ok?'ok':'xo'}" style="grid-column:1/-1">${ok?'✅ صح':'❌ الصح: '}<b class="en">${ok?'':esc(Q.ans)}</b></div>`;grade(ok)}
+function qFinish(){const m=QM;$('#qRun').hidden=true;const r=$('#qRes');r.hidden=false;const pct=Math.round(m.ok/m.total*100);
+ let extra='';if(m.mode==='exam'){const h=store.get('exh',[]);h.push({d:dayStr(),s:m.ok,t:m.total});store.set('exh',h);addPts(m.ok*2);if(pct>=90){badge('ex90');extra=cheerTxt(true)}else extra=cheerTxt(false)}
+ else extra=pct>=90?cheerTxt(true):cheerTxt(false);
+ r.innerHTML=`<div class="q" style="text-align:center"><h2 style="margin:0">${pct}%</h2><p>${m.ok} صح من ${m.total}</p><p>${extra}</p><div class="row"><button class="btn" data-x="qs|${m.mode}">🔁 مرة تانية</button><button class="btn alt" data-x="qback">→ الاختبارات</button></div></div>`;QM=null;paintPts()}
+function qNext(){if(QM.n>=QM.total)qFinish();else qNew()}
+/* cards from my mistakes */
+let MC=null;
+function mcOpen(){const l=mistList();if(!l.length){toast('مفيش أخطاء لسه 👌');return}MC={l:shuffle(l.map(x=>x.id)),i:0,flip:0};$('#qMenu').hidden=true;$('#qRun').hidden=true;$('#qRes').hidden=false;mcView()}
+function mcView(){const r=$('#qRes'),m=mistList(),id=MC.l[MC.i];const x=m.find(y=>y.id===id);
+ if(!x){MC.l.splice(MC.i,1);if(!MC.l.length){r.innerHTML='<div class="q" style="text-align:center"><h2>🎉 خلّصت كروت أخطائك</h2><div class="row"><button class="btn alt" data-x="qback">→ الاختبارات</button></div></div>';return}if(MC.i>=MC.l.length)MC.i=0;return mcView()}
+ const q=x.q;r.innerHTML=`<div class="row"><button class="btn alt" data-x="qback">→ الاختبارات</button></div><div class="meta" style="text-align:center">${MC.i+1} / ${MC.l.length}</div>
+ <div class="fc" data-x="mflip"><div>${MC.flip?`<span class="f en">${esc(q.ans)}</span><span class="b" dir="auto">${esc(q.ar&&q.kind==='blank'?q.ar:'')}</span>`:`<span class="f" style="font-size:20px">${q.html}</span><span class="b" dir="auto">${esc(q.ar)}</span>`}</div></div>
+ <div class="row"><button class="btn alt" data-x="msay">🔊 نطق</button></div>
+ <div class="row"><button class="btn no" data-x="mno">لسه مش حافظها</button><button class="btn" data-x="mok">حافظها ✓</button></div><div class="meta" style="text-align:center">لما تحفظها 3 مرات في أيام متباعدة بتتشال من أخطائك</div>`}
 
-function init(){{const d=$('#aboutD');if(d){d.open=!!store.get('aboutOpen',1);d.addEventListener('toggle',()=>store.set('aboutOpen',d.open?1:0))}}fav=new Set(store.get('fav',[]));onlyFav=false;curN=0;loadVoices();renderList();renderWords();cardsHome();audStat();paintRates();if(store.get('det',0)){$('#det').hidden=false;$('#bt').classList.add('open')}{const s=$('#vSrc');if(s)s.onchange=()=>setVoice(s.value);const a=$('#vArS');if(a)a.onchange=()=>setArSrc(a.value)}syncVoiceUI();acx();loadAll().then(()=>syncVoiceUI());qa={ok:0,no:0,st:0};qNew()}
+/* ---------- story questions (before / after) ---------- */
+const PQ=[
+ {q:'مين اللي بيصرّ على أحمد يخرج مع الشلة؟',o:['Sarah','Karim','Rawan','His boss'],a:0,w:'Sarah بتفضل تتصل بيه لحد ما يوافق (المقدمة).'},
+ {q:'إيه سبب العشا اللي بيتجمعوا عليه؟',o:['Rawan’s promotion','Sarah’s birthday','Karim’s graduation','Ahmed’s new job'],a:0,w:'بيحتفلوا بترقية Rawan.'},
+ {q:'إيه اللي بيحصل لأحمد في نص السهرة؟',o:['He wins a prize','He spills juice on Sarah’s gown','He loses his phone','He forgets the bill'],a:1,w:'كوع أحمد بيخبط الكوباية والعصير بيقع على فستان Sarah.'},
+ {q:'أحمد بيعمل إيه بعد الموقف المحرج؟',o:['He laughs it off','He argues with a stranger','He runs out and isolates himself','He calls the waiter'],a:2,w:'بيجري من المطعم ويقفل تليفونه وبيبعد عن أصحابه.'},
+ {q:'إزاي بتنتهي الأزمة؟',o:['Sarah never speaks to him again','His friends visit him and forgive him','He moves to another city','He quits his job'],a:1,w:'Sarah وKarim وRawan بيزوروه ويسامحوه وبيطلعوا عشا تاني.'}];
+let PS=null;
+function pqOpen(ph,host){const pre=store.get('pre',{});PS={ph,i:0,ans:[],host:host||'#qRes',opt:PQ.map(q=>shuffle(q.o.map((t,i)=>[t,i])))};
+ if(PS.host==='#qRes'){$('#qMenu').hidden=true;$('#qRun').hidden=true;$('#qRes').hidden=false}pqView()}
+function pqView(){const h=$(PS.host),i=PS.i;if(i>=PQ.length){const sc=PS.ans.reduce((n,a,k)=>n+(a===PQ[k].a?1:0),0);const pre=store.get('pre',{});pre[PS.ph]={s:sc,t:Date.now()};store.set('pre',pre);addPts(PS.ph==='a'?10:5);badges();
+  const b=pre.b,a=pre.a;h.innerHTML=`<div class="q" style="text-align:center"><h2 style="margin:0">${sc} / 5</h2><p>${PS.ph==='b'?'دي تخميناتك. اقرا القصة وتعرف الإجابات الصح!':(b?`قبل القصة: ${b.s} / 5 ← بعد القصة: ${a.s} / 5 ${a.s>b.s?'📈 اتحسّنت':a.s===b.s?'':''}`:'')}</p><p>${PS.ph==='a'?cheerTxt(sc>=5):''}</p><div class="row">${PS.host!=='#qRes'?'<button class="btn" data-x="mclose">ابدأ القصة</button>':'<button class="btn alt" data-x="qback">→ الاختبارات</button>'}</div></div>`;
+  qHomeSoft();return}
+ const q=PQ[i];h.innerHTML=`${PS.host!=='#qRes'?'':'<div class="row"><button class="btn alt" data-x="qback">→ الاختبارات</button></div>'}<h2 style="margin:0 0 6px">${PS.ph==='b'?'🔮 خمّن قبل ما تقرأ':'✅ جاوب بعد القصة'}</h2><div class="meta">${i+1} / ${PQ.length}</div><div class="q"><div class="qq" dir="rtl">${esc(q.q)}</div><div class="opts" id="pqo">${PS.opt[i].map(([t,k])=>`<button data-x="pa|${k}" class="en">${esc(t)}</button>`).join('')}</div><div id="pqw"></div></div>`}
+function pqAns(k){const i=PS.i,q=PQ[i];PS.ans[i]=k;if(PS.ph==='b'){PS.i++;pqView();return}
+ $$('#pqo button').forEach(b=>{const kk=+b.dataset.x.split('|')[1];b.disabled=true;if(kk===q.a)b.classList.add('ok');else if(kk===k)b.classList.add('xo')});
+ $('#pqw').innerHTML=`<p class="meta">${esc(q.w)}</p><div class="row"><button class="btn" data-x="pn">${i+1>=PQ.length?'النتيجة ←':'التالي ←'}</button></div>`}
+const qHomeSoft=()=>{};
+/* ---------- exam date, plan, reminders, teacher grade ---------- */
+const daysTo=()=>{const e=store.get('exd','');if(!e)return null;return Math.round((new Date(e+'T12:00:00')-new Date(dayStr()+'T12:00:00'))/864e5)};
+function planList(){const e=store.get('exd','');if(!e)return[];const N=daysTo();if(N<0)return[];const pl=[],t0=dayStr();
+ const wk=Math.max(0,N-2);const F=Math.max(1,Math.min(NP,Math.ceil(wk*.5)));const per=Math.ceil(NP/F);
+ for(let i=0;i<=N;i++){const d=addDays(t0,i);let lab,tk=[];
+  if(i===N){lab='📍 يوم امتحان المستر';tk=['اقرا ملخص الكلمات','الامتحان الشامل لو حابب','بالتوفيق ✨']}
+  else if(i===N-1){lab='📝 الامتحان الشامل';tk=['امتحان شامل (20 سؤال)','امتحان من أخطائي','سماع القصة كلها مرة']}
+  else if(i===N-2&&N>=3){lab='🛟 يوم احتياطي';tk=['عوّض أي حاجة فاتتك','كمّل أي فقرة ناقصة']}
+  else if(i<F){const a=i*per,b=Math.min(NP,a+per);if(a<NP)tk=['اسمع وخلّص الفقرات من '+(a+1)+' لـ '+b,'كروت الكلمات الجديدة'];lab='📖 قراءة';if(!tk.length)tk=['مراجعة'];}
+  else{lab='🔁 مراجعة';tk=['جولة مراجعة: شغّل الكل','كروت + اختبار سريع','امتحان من أخطائي']}
+  pl.push({d,i,lab,tk})}
+ return pl}
+const fmtD=d=>new Date(d+'T12:00:00').toLocaleDateString('ar-EG',{weekday:'short',day:'numeric',month:'short'});
+function examBox(){const N=daysTo(),e=store.get('exd','');let h='';
+ if(e&&(N===0||N===1))h+=`<div class="cd urgent"><b>${N===0?'النهارده امتحان المستر 🎯':'بكرة امتحان المستر 🎯'}</b><small>جاهز؟ جرّب الامتحان الشامل</small><button class="btn" data-x="qs|exam">📝 ابدأ الامتحان الشامل</button></div>`;
+ return h}
+function planBox(){const e=store.get('exd',''),N=daysTo(),tg=store.get('tgr',null),t=store.get('exT','18:00');
+ let h=`<div class="plan"><h3>📅 امتحان المستر</h3><div class="row"><input type="date" id="exIn" value="${e}"><button class="btn" data-x="exsave">حفظ</button>${e?'<button class="btn alt" data-x="exclr">مسح</button>':''}</div>`;
+ if(e){if(N<0)h+=`<p class="meta">الامتحان عدّى. سجّل درجتك الحقيقية تحت.</p>`;
+  else{h+=`<p><b>${N===0?'النهارده':'باقي '+N+' يوم'}</b> على الامتحان (${fmtD(e)})</p>`;const pl=planList(),tk=store.get('ptk',[]);
+   h+=`<div class="map">${pl.map(p=>`<div class="pd ${p.i===0?'today':''} ${tk.includes(p.d)?'dn':''}"><button data-x="ptk|${p.d}" aria-label="تم">${tk.includes(p.d)?'✅':'⬜'}</button><div><b>${fmtD(p.d)}${p.i===0?' · النهارده':''}</b> <span>${p.lab}</span><small>${p.tk.map(esc).join(' · ')}</small></div></div>`).join('')}</div>
+   <div class="row"><label class="meta">وقت التنبيه <input type="time" id="exT" value="${t}"></label><button class="btn alt" data-x="ics">🔔 نزّل تنبيهات التقويم</button></div><small class="meta">الملف بيتفتح في تقويم الموبايل وبيضيف تنبيه لكل يوم.</small>`}}
+ h+=`<h3>🧑‍🏫 درجة امتحان المستر الحقيقية</h3><div class="row"><input type="number" id="tgG" min="0" step="0.5" placeholder="درجتك" value="${tg?tg.g:''}" style="width:90px"><span>من</span><input type="number" id="tgM" min="1" step="0.5" placeholder="الدرجة النهائية" value="${tg?tg.m:''}" style="width:90px"><button class="btn" data-x="tgsave">حفظ</button></div>`;
+ if(tg){const eh=store.get('exh',[]);const pr=eh.length?Math.round(eh.reduce((a,x)=>a+x.s/x.t,0)/eh.length*100):null;const rp=Math.round(tg.g/tg.m*100);
+  h+=`<p>درجتك الحقيقية: <b>${rp}%</b>${pr!=null?` · متوسط امتحاناتك التدريبية: <b>${pr}%</b> ${rp>=pr?'(أحسن من تدريبك 👏)':'(أقل من تدريبك، راجع أخطاءك)'}`:' · اعمل امتحان شامل عشان نقارن'}</p>`}
+ return h+'</div>'}
+function icsFile(){const pl=planList();if(!pl.length)return;const t=(store.get('exT','18:00')).replace(':','')+'00';const z=n=>String(n).padStart(2,'0');
+ const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//manhag-stories//AR','CALSCALE:GREGORIAN'];
+ pl.forEach(p=>{const d=p.d.replace(/-/g,'');const hh=+t.slice(0,2),mm=+t.slice(2,4);const e=z(Math.floor((hh*60+mm+30)/60)%24)+z((hh*60+mm+30)%60)+'00';
+  L.push('BEGIN:VEVENT','UID:manhag-'+d+'@stories','DTSTAMP:'+dayStr().replace(/-/g,'')+'T000000Z','DTSTART:'+d+'T'+t,'DTEND:'+d+'T'+e,'SUMMARY:قصص المنهج - '+p.lab.replace(/^\S+\s/,''),'DESCRIPTION:'+p.tk.join(' / '),'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:قصص المنهج','END:VALARM','END:VEVENT')});
+ L.push('END:VCALENDAR');const b=new Blob([L.join('\r\n')],{type:'text/calendar'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='manhag-exam-plan.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function homeBanner(){const e=store.get('exd',''),N=daysTo();if(!e||N==null||N<0)return'';const p=planList()[0];return `<div class="cd"><b>📅 ${N===0?'النهارده امتحان المستر':'باقي '+N+' يوم على امتحان المستر'}</b><small>${p?p.tk.map(esc).join(' · '):''}</small></div>`}
+function dayRemind(){const N=daysTo();if(N==null||N<0||N>1||store.get('exShown','')===dayStr())return;store.set('exShown',dayStr());openMod(`<h2>${N===0?'النهارده امتحان المستر 🎯':'بكرة امتحان المستر 🎯'}</h2><p>جرّب الامتحان الشامل (20 سؤال) وراجع أخطاءك.</p><div class="row"><button class="btn" data-x="mexam">📝 ابدأ الامتحان الشامل</button></div>`)}
+
+
+function xAct(el){const [a,v]=el.dataset.x.split('|');
+ const goQuiz=()=>{$$('.view').forEach(x=>x.classList.toggle('on',x.id==='quiz'));$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v==='quiz'));stop()};
+ switch(a){
+ case 'qs':qs(v);break;
+ case 'qchk':typedCheck();break;
+ case 'qback':qHome();break;
+ case 'pq':pqOpen(v);break;
+ case 'pa':pqAns(+v);break;
+ case 'pn':PS.i++;pqView();break;
+ case 'mc':mcOpen();break;
+ case 'mflip':MC.flip^=1;mcView();break;
+ case 'msay':{const x=mistList().find(y=>y.id===MC.l[MC.i]);if(x)speak(x.q.say,'en');break}
+ case 'mok':{const x=mistList().find(y=>y.id===MC.l[MC.i]);MC.flip=0;if(x){const r=mistRight(x.q);if(r==='grad')toast('🎓 الكارت اتشال من أخطائك');else MC.i=(MC.i+1)%MC.l.length}mcView();break}
+ case 'mno':{const x=mistList().find(y=>y.id===MC.l[MC.i]);MC.flip=0;if(x)mistWrong(x.q);MC.i=(MC.i+1)%MC.l.length;mcView();break}
+ case 'bdg':bdgModal();break;
+ case 'rst':storyReset();break;
+ case 'pg':pgd().includes(+v)?paraUndo(+v):paraDone(+v);break;
+ case 'pgr':paraReset(+v);break;
+ case 'ptk':{const t=store.get('ptk',[]);store.set('ptk',t.includes(v)?t.filter(x=>x!==v):[...t,v]);qHome();break}
+ case 'exsave':{const d=$('#exIn').value;if(!d){toast('اختار التاريخ');break}store.set('exd',d);store.set('ptk',[]);badges();qHome();toast('اتحفظ ✅');break}
+ case 'exclr':store.set('exd','');store.set('ptk',[]);qHome();break;
+ case 'ics':{const t=$('#exT');if(t&&t.value)store.set('exT',t.value);icsFile();break}
+ case 'tgsave':{const g=parseFloat($('#tgG').value),m=parseFloat($('#tgM').value);if(!(g>=0)||!(m>0)){toast('اكتب الدرجة والنهائية');break}store.set('tgr',{g,m});qHome();break}
+ case 'mexam':$('#mod').hidden=true;goQuiz();qs('exam');break;
+ case 'mclose':$('#mod').hidden=true;break}}
+function init(){{const d=$('#aboutD');if(d){d.open=!!store.get('aboutOpen',1);d.addEventListener('toggle',()=>store.set('aboutOpen',d.open?1:0))}}fav=new Set(store.get('fav',[]));onlyFav=false;curN=0;loadVoices();renderList();renderWords();cardsHome();audStat();paintRates();if(store.get('det',0)){$('#det').hidden=false;$('#bt').classList.add('open')}{const s=$('#vSrc');if(s)s.onchange=()=>setVoice(s.value);const a=$('#vArS');if(a)a.onchange=()=>setArSrc(a.value)}syncVoiceUI();acx();loadAll().then(()=>syncVoiceUI());qHome();paintPts();badges();dayRemind();{const p=store.get('pre',{}),x=store.get('preX',0);if(!p.b&&x<3&&!(daysTo()!=null&&daysTo()<=1)){store.set('preX',x+1);openMod('<h2>🔮 قبل ما تبدأ القصة</h2><p class="meta">5 أسئلة تشدّك للقصة. خمّن، ومفيش مشكلة لو غلطت. تقدر تقفل بـ ✕.</p><div id="pqh"></div>');pqOpen('b','#pqh')}}}
 
 /* one delegated handler for every tap */
 document.addEventListener('click',e=>{const T=e.target;
- let el=T.closest('mark');if(el){speak(el.textContent,'en');return}
+ let el=T.closest('[data-x]');if(el){xAct(el);return}
+ el=T.closest('mark');if(el){speak(el.textContent,'en');return}
  el=T.closest('.t');if(el){speak(el.textContent,'en');return}
  el=T.closest('[data-go]');if(el){go(el.dataset.go);return}
  el=T.closest('.tabs button');if(el){$$('.view').forEach(x=>x.classList.toggle('on',x.id===el.dataset.v));$$('.tabs button').forEach(b=>b.classList.toggle('on',b===el));if(el.dataset.v!=='story')stop();return}
@@ -448,7 +631,7 @@ document.addEventListener('click',e=>{const T=e.target;
  else if(el.id==='pNext'||el.id==='pPrev'){const L=list();const i=Math.max(0,L.findIndex(x=>x.n===curN));const j=Math.max(0,Math.min(i+(el.id==='pNext'?1:-1),L.length-1));startPlay(L[j].n)}
  else if(el.id==='pTest'){loadVoices();if(engDev()||ARSRC==='dev')warn('أصوات الجهاز: '+voices.length+' | إنجليزي: '+(pick('en')?pick('en').name:'افتراضي')+' | عربي: '+(pick('ar')?pick('ar').name:'غير متوفر'));sample()}
  else if(el.id==='pCopy')copyLink();else if(el.id==='pShare')shareLink()
- else if(el.id==='qNext')qNew();else if(el.id==='qSay'&&Q)speak(Q.say,'en')});
+ else if(el.id==='qNext')qNext();else if(el.id==='qSay'&&Q)speak(Q.say,'en')});
 async function offline(){const n=$('#offN');const fs=[];for(const [k,a] of Object.entries(D.audio))a.files.forEach((f,i)=>{if(k==='ar'||i<2)fs.push(f)});
  const sizes=await Promise.all(fs.map(f=>fetch(f,{method:'HEAD'}).then(r=>+r.headers.get('content-length')||3e6).catch(()=>3e6)));const tot=sizes.reduce((a,b)=>a+b,0);let done=0,bad=0;n.textContent='0%';
  for(let i=0;i<fs.length;i++){try{const r=await fetch(fs[i]);if(!r.ok)throw 0;const rd=r.body&&r.body.getReader();
@@ -461,21 +644,21 @@ const GUIDE=`<h2>📘 دليل الاستخدام</h2>
 <h3>٤. من غير نت</h3><p>من ⚙ اضغط «حمّل الأصوات للأوفلاين» مرة واحدة وأنت على نت، وبعدها الصفحة والصوت يشتغلوا بدون نت.</p>
 <h3>٥. التحميل</h3><p>من ⚙ حمّل القصة PDF، أو حمّل الصوت كملف واحد (إنجليزي فقط أو إنجليزي + عربي) واسمعه على أي جهاز.</p>
 <h3>٦. عشان تستفيد أكتر</h3><ol><li>اسمع القصة مرة وإنت تتابع بعينك.</li><li>اسمعها تاني وانت مخفي العربي.</li><li>راجع الكروت والقاموس.</li><li>اختبر نفسك، وأعد اللي غلطت فيه.</li><li>كل يوم شوية أحسن من يوم واحد طويل.</li></ol>`;
-const NEWS=[{v:9,d:'8 ديسمبر',t:[['صوت إنجليزي وصوت عربي منفصلين','من ⚙ اختار كل واحد لوحده: مثلًا إنجليزي بصوت الجهاز وعربي مسجّل. التشغيل في الخلفية بيشتغل لما الاتنين مسجّلين.'],['اختبار الصوت','بيشتغل لما تضغط عليه بس، وبيقول الجملة بالإنجليزي وبعدها بالعربي.'],['فجوة 0.3 ثانية','بين الإنجليزي والعربي وبين الجمل في الصوت المسجّل.'],['مسح كلماتك','زرار 🗑 في الكروت وزرار ✕ في القاموس لمسح أي كلمة ضفتها.'],['نبذة عن القصة','بتفضل مفتوحة أو مقفولة زي ما سيبتها.']]},{v:8,d:'8 ديسمبر',t:[['تشغيل في الخلفية وعلى القفل','شغّل القصة وبعدين اقفل الشاشة أو افتح تطبيق تاني. التشغيل يكمّل بالصوت المسجّل (إنجليزي وعربي)، وتتحكم من شريط الإشعارات. صوت الجهاز بيقف في الخلفية.'],['صوت عربي مسجّل','العربي دلوقتي مسجّل وفوري، من ⚙ ← العربي. تقدر ترجع لصوت الجهاز.'],['سرعة منفصلة للإنجليزي والعربي','من السهم ▴ تحت، و − و+ بدرجات صغيرة. والتغيير يحصل والقصة شغّالة.'],['تحميل القصة PDF والصوت','من ⚙ ← التحميل. الصوت ملف واحد، إنجليزي فقط أو مع العربي، بصوت 1 أو 2 أو 3.'],['مشاركة ونسخ الرابط','من ⚙.'],['العدّ التنازلي لشهر 6','في الصفحة الرئيسية.'],['كارت «القصة»','قصة المنهج المقررة، تتضاف قريبًا.']]}];
+const NEWS=[{v:10,d:'8 ديسمبر',t:[['تقدّم الفقرات','زرار «✓ خلّصت الفقرة» عند كل فقرة، وبتتحسب لوحدها لو سمعتها كلها بـ «شغّل الكل». بعد 100% بتبدأ جولات مراجعة من صفر.'],['نقاط وشارات','نقاط ومستويات وأيام ورا بعض وشارات وكلمات تشجيع. اضغط على النقاط تشوف إنجازاتك.'],['أسئلة قبل وبعد القصة','5 أسئلة تخمّن فيها قبل ما تقرأ، وتجاوبها بعد القصة وتشوف التحسّن.'],['تبويب الاختبارات','اختبار سريع، اختبار بالكتابة، امتحان شامل، وامتحان وكروت من أخطائك (الكلمة بتتشال بعد 3 إجابات صح متباعدة).'],['تاريخ امتحان المستر','حدّد التاريخ وهتطلع خريطة مذاكرة، وبانر تذكير، وملف تنبيهات للتقويم، وسجّل درجتك الحقيقية وقارنها بتدريبك.']]},{v:9,d:'8 ديسمبر',t:[['صوت إنجليزي وصوت عربي منفصلين','من ⚙ اختار كل واحد لوحده: مثلًا إنجليزي بصوت الجهاز وعربي مسجّل. التشغيل في الخلفية بيشتغل لما الاتنين مسجّلين.'],['اختبار الصوت','بيشتغل لما تضغط عليه بس، وبيقول الجملة بالإنجليزي وبعدها بالعربي.'],['فجوة 0.3 ثانية','بين الإنجليزي والعربي وبين الجمل في الصوت المسجّل.'],['مسح كلماتك','زرار 🗑 في الكروت وزرار ✕ في القاموس لمسح أي كلمة ضفتها.'],['نبذة عن القصة','بتفضل مفتوحة أو مقفولة زي ما سيبتها.']]},{v:8,d:'8 ديسمبر',t:[['تشغيل في الخلفية وعلى القفل','شغّل القصة وبعدين اقفل الشاشة أو افتح تطبيق تاني. التشغيل يكمّل بالصوت المسجّل (إنجليزي وعربي)، وتتحكم من شريط الإشعارات. صوت الجهاز بيقف في الخلفية.'],['صوت عربي مسجّل','العربي دلوقتي مسجّل وفوري، من ⚙ ← العربي. تقدر ترجع لصوت الجهاز.'],['سرعة منفصلة للإنجليزي والعربي','من السهم ▴ تحت، و − و+ بدرجات صغيرة. والتغيير يحصل والقصة شغّالة.'],['تحميل القصة PDF والصوت','من ⚙ ← التحميل. الصوت ملف واحد، إنجليزي فقط أو مع العربي، بصوت 1 أو 2 أو 3.'],['مشاركة ونسخ الرابط','من ⚙.'],['العدّ التنازلي لشهر 6','في الصفحة الرئيسية.'],['كارت «القصة»','قصة المنهج المقررة، تتضاف قريبًا.']]}];
 function newsHTML(){return '<h2>🆕 ما الجديد</h2><p>التحديثات العملية بس، من غير التعديلات الشكلية.</p>'+NEWS.map(n=>`<h3>تحديث ${n.v} · ${n.d}</h3>`+n.t.map(([a,b])=>`<div class="nw"><b>${a}</b><small>${b}</small></div>`).join('')).join('')}
 function openMod(h){$('#mb').innerHTML=h;$('#mod').hidden=false;$('#mod .card').scrollTop=0}
 function newDot(){const d=$('#newDot');if(d)d.hidden=(+store.get('newsSeen',0))>=NEWS[0].v}
-function toast(m){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}t.textContent=m;t.classList.add('on');clearTimeout(t.__t);t.__t=setTimeout(()=>t.classList.remove('on'),2200)}
+function toast(m,ms){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}t.textContent=m;t.classList.add('on');clearTimeout(t.__t);t.__t=setTimeout(()=>t.classList.remove('on'),ms||2200)}
 const siteURL=()=>location.href.split('#')[0];
 function copyLink(){const u=siteURL();const fb=()=>{const a=document.createElement('textarea');a.value=u;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('تم نسخ الرابط ✓')}catch(e){toast(u)}a.remove()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(()=>toast('تم نسخ الرابط ✓')).catch(fb);else fb()}
 function shareLink(){const d={title:'قصص المنهج',text:'قصص إنجليزي للمنهج بالصوت والكروت والاختبارات',url:siteURL()};if(navigator.share)navigator.share(d).catch(()=>{});else copyLink()}
 function addWord(box){if(!box)return;const e=box.querySelector('[name=e]').value.trim(),a=box.querySelector('[name=a]').value.trim(),g=box.querySelector('[name=g]').value;
  if(!e||!a){warn('اكتب الكلمة ومعناها');return}warn('');const m=mineList();if(!m.some(i=>i.g===g&&i.e.toLowerCase()===e.toLowerCase()))m.push({g,e,a});store.set('mine',m);renderWords();if(cg==null)cardsHome()}
-app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest&&e.target.closest('.addf')){e.preventDefault();addWord(e.target.closest('.addf'))}});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='qIn'){e.preventDefault();typedCheck();return}if(e.key==='Enter'&&e.target.closest&&e.target.closest('.addf')){e.preventDefault();addWord(e.target.closest('.addf'))}});
 /* updates: open copies reload themselves when a newer version.json is published; saved words stay in this device */
 if('serviceWorker' in navigator&&location.protocol.slice(0,4)==='http')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
-const VERSION='9';
+const VERSION='10';
 async function checkUpdate(){
   if(location.protocol.slice(0,4)!=='http')return;
   try{
