@@ -153,6 +153,16 @@ details.dg .sa,details.dg .cmps{padding:0 12px 12px;display:grid;gap:10px}
 .exg{display:grid;gap:6px}.exu{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.exu b{min-width:62px;direction:ltr}
 .chip.on{background:var(--bad);color:#fff;border-color:var(--bad)}.exu .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font:600 13px system-ui;cursor:pointer;position:relative}.exu .chip i{font-style:normal;background:#fff;color:var(--bad);border-radius:50%;min-width:18px;height:18px;display:inline-grid;place-items:center;font-size:11px;margin-inline-end:5px}
 #mod textarea,#mod input[type=date]{width:100%;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.srsbox{background:var(--card,#fff);border-radius:14px;padding:10px;margin:8px 0}.srst{display:flex;gap:6px;align-items:baseline;justify-content:center;flex-wrap:wrap;margin-bottom:6px}.srst b{font-size:22px}.srst span{font-size:12px;opacity:.7;margin-inline-end:10px}
+.fcast{display:flex;gap:6px;align-items:flex-end;justify-content:center;margin:8px 0}.fcast div{display:flex;flex-direction:column;align-items:center;width:38px}.fcast i{display:block;width:18px;background:#1d4ed8;border-radius:4px}.fcast small{font-size:10px;opacity:.7}
+.heat{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;margin:8px 0;direction:ltr}.hm{display:block;aspect-ratio:1;border-radius:3px;background:#8882}.hm.l1{background:#86efac}.hm.l2{background:#4ade80}.hm.l3{background:#16a34a}.hm.l4{background:#166534}
+.sc{border-radius:16px;background:var(--card,#fff);box-shadow:0 2px 10px #0002;padding:18px 14px;margin:12px auto;max-width:460px;min-height:200px;text-align:center;cursor:pointer}.sc.xx{border:2px solid #b45309}.sc .cg{font-size:11px;opacity:.6}.sc .cf{font-size:30px;font-weight:700;margin:14px 0}.sc .cf2{font-size:24px;font-weight:700;margin:6px 0;color:#047857}.sc .cs{font-size:14px;opacity:.85;margin-top:8px;direction:ltr}.sc .cb{border-top:1px dashed #8886;margin-top:8px;padding-top:6px}.leech{color:#b91c1c;font-size:13px;margin-top:6px}.tyr.ok{color:#047857}.tyr.xo{color:#b91c1c}
+.ans4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:460px;margin:8px auto}.a4{border:0;border-radius:12px;padding:10px 2px;background:#e5e7eb;color:#111;font:inherit;display:flex;flex-direction:column;gap:2px}.a4 small{font-size:11px;opacity:.7}.a4.no{background:#fecaca}.a4.ez{background:#bbf7d0}
+.typed{display:flex;gap:6px;max-width:460px;margin:8px auto}.typed input{flex:1;font:inherit;padding:10px;border-radius:10px;border:1px solid #8886}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.recm .tabs,.recm #fab,.recm header,.recm #pts,.recm #bar{display:none!important}#recStop{position:fixed;bottom:16px;inset-inline:16px;z-index:99;padding:14px;border-radius:14px;border:0;background:#b42318;color:#fff;font:700 16px system-ui}
+.trbox{background:var(--card);border-radius:14px;padding:10px;margin:8px 0;box-shadow:var(--sh)}.trm{font-size:22px;margin:8px 0}.trl,.trd,.trs{margin:6px 0;font-size:15px}.trd em{color:var(--x);font-style:normal;font-weight:700;margin-inline-end:6px}.trd .ex{opacity:.75;font-size:14px}.trs{color:var(--mute)}
+::highlight(spk){background:#fde047;color:#111}
 </style>
 <div id="fab"><button id="gear" aria-label="الإعدادات" title="الإعدادات">⚙</button><button id="bGuide" aria-label="دليل الاستخدام" title="دليل الاستخدام">📘</button><button id="bNews" aria-label="ما الجديد" title="ما الجديد">🆕<i class="dot" id="newDot" hidden></i></button></div>
 <div id="mod" hidden><div class="card"><button id="mx" aria-label="إغلاق">✕</button><div id="mb"></div></div></div>
@@ -235,7 +245,7 @@ function speak(text,lang,done){
  if(playClip(t,done,my,null,lang))return;
  if(!syn){warn('متصفحك لا يدعم النطق. جرّب Chrome أو Safari.');return}
  const u=mkU(t,lang);u.onend=()=>{if(my===tok&&done)done()};u.onerror=e=>{if(!benign(e))fail(e)};fire(u,my)}
-function stop(){lastHl=0;playing=false;tok++;mixOff();try{if(src){src.onended=null;src.stop()}}catch(e){}src=null;if(syn)syn.cancel();$$('.s.playing').forEach(e=>e.classList.remove('playing'));plbl('▶ شغّل الكل')}
+function stop(){try{window.CSS&&CSS.highlights&&CSS.highlights.delete('spk')}catch(e){}lastHl=0;playing=false;tok++;mixOff();try{if(src){src.onended=null;src.stop()}}catch(e){}src=null;if(syn)syn.cancel();$$('.s.playing').forEach(e=>e.classList.remove('playing'));plbl('▶ شغّل الكل')}
 const plbl=t=>{const p=$('#pPlay');if(p)p.textContent=t};
 
 /* --- time-stretch (WSOLA) so speed changes keep the pitch --- */
@@ -265,7 +275,7 @@ function wavBlob(pcm,sr){const h=new DataView(new ArrayBuffer(44)),w=(o,s)=>{for
  return new Blob([h.buffer,pcm.buffer],{type:'audio/wav'})}
 async function startMix(fromK,frac){const my=tok,gen=++mix.gen;const sr=AC.sampleRate;await needTiers();if(my!==tok||gen!==mix.gen)return;const parts=[],cues=[];let t=0,n=0;
  for(let k=fromK;k<Qi.length;k++){const it=Qi[k];const x=clipX(it.l,it.t,k===fromK?frac:0);if(!x)continue;
-  parts.push(x);const t0=t;t+=x.length/sr;const nx=Qi[k+1];const gap=Math.round(sr*(.3+(REP&&it.l==='en'?x.length/sr+.15:0)));parts.push(gap);t+=gap/sr;cues.push({k,s:it.s,t0,t1:t});
+  parts.push(x);const t0=t;t+=x.length/sr;const nx=Qi[k+1];const gap=Math.round(sr*(.3+(REP&&it.l==='en'?x.length/sr+.15:0)));parts.push(gap);t+=gap/sr;cues.push({k,s:it.s,l:it.l,t0,t1:t,d:x.length/sr});
   if(++n%5===0){const r1=rateV('en'),r2=rateV('ar');if(Math.abs(r1-1)>.03||Math.abs(r2-1)>.03)audStat(0,'⏳ تجهيز السرعة '+Math.round(k/Qi.length*100)+'%');await tick();if(my!==tok||gen!==mix.gen)return}}
  if(!cues.length)return false;
  let total=0;for(const p of parts)total+=typeof p==='number'?p:p.length;const pcm=new Int16Array(total);let o=0;
@@ -277,7 +287,12 @@ async function startMix(fromK,frac){const my=tok,gen=++mix.gen;const sr=AC.sampl
 PA.onplay=()=>{if(mix.on){plbl('⏸ إيقاف مؤقت');try{navigator.mediaSession.playbackState='playing'}catch(e){}}};
 PA.onpause=()=>{if(mix.on&&!PA.ended){plbl('▶ تابع');try{navigator.mediaSession.playbackState='paused'}catch(e){}}};
 PA.onended=()=>{if(mix.on){heardEnd();stop()}};
+function wordHl(c,t){if(!window.CSS||!CSS.highlights||typeof Highlight==='undefined')return;if(!c||c.l!=='en'||!c.d){CSS.highlights.delete('spk');return}
+ const el=document.querySelector('#s'+c.s.n+' .en');if(!el)return;const f=Math.max(0,Math.min(.999,(t-c.t0)/c.d)),tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),ns=[];let tot=0,n;while(n=tw.nextNode()){ns.push([n,tot]);tot+=n.length}
+ if(!tot)return;const all=ns.map(x=>x[0].data).join(''),ws=[...all.matchAll(/\S+/g)];if(!ws.length)return;const wt=ws.reduce((a,m)=>a+m[0].length+1,0);let acc=0,pick=ws[ws.length-1];for(const m of ws){acc+=m[0].length+1;if(acc/wt>f){pick=m;break}}
+ const loc=o=>{for(let i=ns.length-1;i>=0;i--)if(o>=ns[i][1])return [ns[i][0],o-ns[i][1]]};const a=loc(pick.index),b=loc(pick.index+pick[0].length-1);if(!a||!b)return;const r=new Range();r.setStart(a[0],a[1]);r.setEnd(b[0],Math.min(b[0].length,b[1]+1));CSS.highlights.set('spk',new Highlight(r))}
 PA.ontimeupdate=()=>{if(!mix.on)return;const t=PA.currentTime,cs=mix.cues;let i=mix.ci;if(!(cs[i]&&t>=cs[i].t0&&t<cs[i].t1)){i=cs.findIndex(c=>t>=c.t0&&t<c.t1);if(i<0)return;mix.ci=i;hl(cs[i].s)}
+ wordHl(cs[i],t);
  try{if(PA.duration)navigator.mediaSession.setPositionState({duration:PA.duration,position:Math.min(t,PA.duration),playbackRate:1})}catch(e){}};
 function msSetup(){if(!('mediaSession' in navigator))return;const ms=navigator.mediaSession;
  try{ms.metadata=new MediaMetadata({title:'An Embarrassing Moment',artist:'قصص المنهج',album:'Unit 6 · Part 1',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'},{src:'icon-192.png',sizes:'192x192',type:'image/png'}]})}catch(e){}
@@ -347,6 +362,14 @@ function lesson(){
   <div class="row"><button class="btn alt" id="pTest">🔈 اختبار الصوت</button></div>
   <div class="row"><button class="btn alt" id="pOff">📥 حمّل الأصوات للأوفلاين</button><span class="meta" id="offN"></span></div>
   <div class="row"><button class="btn alt" id="pCopy">🔗 نسخ الرابط</button><button class="btn alt" id="pShare">📤 مشاركة</button></div>
+  <div class="dlbox"><b>🎨 الشكل</b>
+   <label>الوضع<select id="thS"><option value="auto">تلقائي</option><option value="light">فاتح</option><option value="dark">داكن</option></select></label>
+   <div class="row" id="bgs"><span class="meta">الخلفية</span><button class="sw" data-x="bgc|" style="background:#f6f7f4" aria-label="افتراضي"></button><button class="sw" data-x="bgc|#fbf3e1" style="background:#fbf3e1" aria-label="كريمي"></button><button class="sw" data-x="bgc|#e6f4ec" style="background:#e6f4ec" aria-label="أخضر"></button><button class="sw" data-x="bgc|#e8eefb" style="background:#e8eefb" aria-label="أزرق"></button><button class="sw" data-x="bgc|#ffffff" style="background:#fff" aria-label="أبيض"></button><button class="sw" data-x="bgc|#000000" style="background:#000" aria-label="أسود"></button></div>
+   <div class="row"><span class="meta">حجم الخط</span><button class="pill" data-x="fsz|-10">A−</button><b id="fsV"></b><button class="pill" data-x="fsz|10">A+</button></div></div>
+  <div class="dlbox"><b>⏱ مؤقّت النوم</b><div class="row"><select id="slS"><option value="0">بدون</option><option value="10">10 دقايق</option><option value="20">20 دقيقة</option><option value="30">30 دقيقة</option><option value="45">45 دقيقة</option><option value="60">ساعة</option><option value="90">ساعة ونص</option></select><span class="meta" id="slN"></span></div>
+   <div class="row"><button class="btn alt" data-x="rec">🎙 وضع التسجيل (تشغيل متواصل وشاشة نضيفة)</button></div></div>
+  <div class="dlbox"><b>💾 نسخة احتياطية</b><span class="meta">بتحفظ تقدمك وكلماتك وكروتك وامتحانك في ملف.</span><div class="row"><button class="btn alt" data-x="bkx">⬇ احفظ نسخة</button><button class="btn alt" data-x="bki">⬆ استرجع نسخة</button></div><input type="file" id="bkf" accept=".json,application/json" hidden></div>
+  <div class="dlbox"><b>💬 رأيك</b><div class="row"><button class="btn alt" data-x="fbk">أرسل رأيك / قيّم الموقع</button></div></div>
   <div class="dlbox"><b>⬇ التحميل</b><div class="row"><a class="btn alt" href="story.pdf" download="An-Embarrassing-Moment.pdf">📄 القصة PDF</a></div>
    <div class="row"><select id="dlV">${REC.map(k=>`<option value="${k}">${AV[k]||k}</option>`).join('')}</select><select id="dlK"><option value="both">إنجليزي + عربي</option><option value="en">إنجليزي فقط</option></select><button class="btn alt" id="pDl">🎧 حمّل الصوت</button></div></div>
  </div>
@@ -403,16 +426,66 @@ const POS={n:'اسم',v:'فعل',adj:'صفة',adv:'حال'},FC=['#047857','#1d4e
 const famHTML=()=>`<details class="dg" data-k="fam"><summary>المشتقات: عائلات الكلمات (${D.fam.length})</summary><p class="meta" style="padding:0 12px">كل كلمة ومشتقاتها بنفس اللون. الغامق: من الكتاب. الفاتح: إضافة منّا. تحت كل كلمة نوعها.</p><div class="fams">${D.fam.map((f,i)=>`<div class="fam" style="--c:${FC[i%6]}">${f.map(([e,a,p,b])=>`<button class="fm ${b?'bk':'ad'}" data-say="${esc(e)}"><b>${esc(e)}</b><em>${POS[p]} · ${p}</em><small>${esc(a)}</small></button>`).join('')}</div>`).join('')}</div></details>`;
 function renderWords(){const box=$('#wordsBox');if(!box)return;const open=new Set($$('#wordsBox details[open]').map(d=>d.dataset.k));
  const skip=['Synonyms','Antonyms','Notice the Difference','Derivatives'];
- box.innerHTML=addForm()+G().filter(g=>!skip.includes(g.name)).map(g=>`<details class="dg" data-k="${esc(g.name)}"><summary><bdi>${esc(g.name)}</bdi> (${g.w.length})</summary><div class="wg">${g.w.length?g.w.map(([e,a,m])=>`<div class="wx"><button class="w ${g.extra?'xx':''}" data-say="${esc(e)}"><b>${esc(e)}</b><span>${esc(a)}</span></button>${m?`<button class="dl" data-del="${esc(g.mine?MY:g.name)}|${esc(e)}" aria-label="حذف">✕</button>`:''}</div>`).join(''):'<p class="meta">لا توجد كلمات بعد.</p>'}</div></details>`).join('')+famHTML()+saHTML()+cmpHTML();
+ box.innerHTML=trBox()+addForm()+G().filter(g=>!skip.includes(g.name)).map(g=>`<details class="dg" data-k="${esc(g.name)}"><summary><bdi>${esc(g.name)}</bdi> (${g.w.length})</summary><div class="wg">${g.w.length?g.w.map(([e,a,m])=>`<div class="wx"><button class="w ${g.extra?'xx':''}" data-say="${esc(e)}"><b>${esc(e)}</b><span>${esc(a)}</span></button>${m?`<button class="dl" data-del="${esc(g.mine?MY:g.name)}|${esc(e)}" aria-label="حذف">✕</button>`:''}</div>`).join(''):'<p class="meta">لا توجد كلمات بعد.</p>'}</div></details>`).join('')+famHTML()+saHTML()+cmpHTML();
  $$('#wordsBox details').forEach(d=>{if(open.has(d.dataset.k))d.open=true})}
-function cardsHome(){cg=null;stop();$('#cardsBox').innerHTML=`<p class="meta">اضغط على الجدول لتفتح كروته.</p><div class="gl">${G().map((g,i)=>`<button class="gb ${g.extra?'xx':''}" data-g="${i}"><b>${esc(g.name)}</b><small>${g.w.length} كارت · محفوظ ${knownOf(g.name).filter(x=>g.w.some(w=>w[0]===x)).length}</small></button>`).join('')}</div>${addForm()}`}
-function openGroup(i,sh){cg=i;const g=G()[i],k=knownOf(g.name);deck=g.w.map((_,j)=>j).filter(j=>!k.includes(g.w[j][0]));if(sh)deck=shuffle(deck);ci=0;cardView()}
-function cardView(){const g=G()[cg];let h=`<div class="row"><button class="btn alt" data-act="cback">→ المجموعات</button></div><h2 class="meta en" style="text-align:center;margin:0"><bdi>${esc(g.name)}</bdi></h2>`;
- if(!deck.length)h+=`<div class="fc"><div><span class="f">🎉</span></div></div><p class="meta">خلصت كروت هذه المجموعة.</p><div class="row"><button class="btn" data-act="creset">🔄 ابدأ من جديد</button></div>`;
- else{const w=g.w[deck[ci]];h+=`<div class="meta">${ci+1} / ${deck.length}</div><div class="fc ${g.extra?'xx':''}" id="fc" data-act="flip"><div><span class="f">${esc(w[0])}</span><span class="b" dir="auto">${esc(w[1])}</span></div></div>
- <div class="row"><button class="btn alt" data-act="cprev">⏮</button><button class="btn alt" data-act="csay">🔊 نطق</button><button class="btn alt" data-act="cshuf">🔀 خلط</button><button class="btn alt" data-act="cnext">⏭</button></div>
- <div class="row"><button class="btn no" data-act="cno">لسه مش حافظها</button><button class="btn" data-act="cok">حافظها ✓</button></div><div class="row"><button class="btn alt" data-act="creset">🔄 ابدأ من جديد (من أول كارت)</button>${w[2]?`<button class="btn no" data-act="cdel">🗑 احذف الكارت</button>`:''}</div><div class="meta">محفوظ: ${g.w.filter(w=>knownOf(g.name).includes(w[0])).length} من ${g.w.length}</div>`}
- $('#cardsBox').innerHTML=h}
+/* ---------- spaced-repetition cards ---------- */
+const DAY=864e5,MIN=6e4;
+const srsAll=()=>store.get('srs',{}),srsPut=(k,v)=>{const a=srsAll();if(v)a[k]=v;else delete a[k];store.set('srs',a)};
+const cKey=(g,e)=>g+'|'+e;
+const newLim=()=>+store.get('newLim',20);
+function srsMigrate(){if(store.get('srsM',0))return;G().forEach(g=>{const kn=knownOf(g.name);g.w.forEach(w=>{if(kn.includes(w[0]))srsPut(cKey(g.mine?MY:g.name,w[0]),{s:'rev',i:7,ef:2.3,l:0,due:Date.now()+3*DAY})})});store.set('srsM',1)}
+function cardsOf(gi){const out=[];G().forEach((g,i)=>{if(gi!=='all'&&gi!==i)return;g.w.forEach(w=>out.push({k:cKey(g.mine?MY:g.name,w[0]),gi:i,g:g.name,e:w[0],a:w[1],mine:w[2],x:g.extra}))});return out}
+const newToday=()=>{const o=store.get('newd',{});return o.d===dayStr()?o.n:0};
+const newBump=n=>{store.set('newd',{d:dayStr(),n:Math.max(0,newToday()+n)})};
+function effLim(){const N=daysTo();if(N!=null&&N>=2){const total=cardsOf('all').filter(c=>!srsAll()[c.k]).length;return Math.max(newLim(),Math.ceil(total/(N-1)))}return newLim()}
+function srsNext(st,q){const now=Date.now();let s=st?{...st}:{s:'new',i:0,ef:2.3,l:0};
+ if(s.s==='new'||s.s==='learn'){
+  if(q===1){s.s='learn';s.due=now+MIN}else if(q===2){s.s='learn';s.due=now+6*MIN}
+  else if(q===3){s.i=Math.max(1,s.i||1);s.s='rev';s.due=now+s.i*DAY}else{s.i=Math.max(4,(s.i||1)*2);s.s='rev';s.due=now+s.i*DAY;s.ef=Math.min(3,s.ef+.1)}
+ }else{
+  if(q===1){s.l=(s.l||0)+1;s.ef=Math.max(1.3,s.ef-.2);s.s='learn';s.i=Math.max(1,Math.round(s.i*.4));s.due=now+10*MIN;if(s.l>=4)s.leech=1}
+  else if(q===2){s.i=Math.max(s.i+1,Math.round(s.i*1.2));s.ef=Math.max(1.3,s.ef-.15);s.due=now+s.i*DAY}
+  else if(q===3){s.i=Math.max(s.i+1,Math.round(s.i*s.ef));s.due=now+s.i*DAY}
+  else{s.i=Math.max(s.i+2,Math.round(s.i*s.ef*1.3));s.ef=Math.min(3,s.ef+.15);s.due=now+s.i*DAY}}
+ return s}
+function lblIv(st,q){const s=srsNext(st,q),d=s.due-Date.now();if(d<MIN*2)return '<دقيقة';if(d<DAY)return Math.round(d/MIN)+' د';const n=Math.round(d/DAY);return n===1?'يوم':n<=10?n+' أيام':n+' يوم'}
+let SQ=null;
+function dueCards(gi){const now=Date.now(),a=srsAll();return cardsOf(gi).filter(c=>a[c.k]&&a[c.k].due<=now).sort((x,y)=>a[x.k].due-a[y.k].due)}
+function newCards(gi){const a=srsAll();return cardsOf(gi).filter(c=>!a[c.k])}
+function stats(gi){const a=srsAll(),all=cardsOf(gi),now=Date.now();return {tot:all.length,due:all.filter(c=>a[c.k]&&a[c.k].due<=now).length,nw:all.filter(c=>!a[c.k]).length,mat:all.filter(c=>a[c.k]&&a[c.k].s==='rev'&&a[c.k].i>=21).length,leech:all.filter(c=>a[c.k]&&a[c.k].leech).length}}
+function forecast(){const a=srsAll(),out=[0,0,0,0,0,0,0],t0=new Date(dayStr()+'T00:00:00').getTime();Object.values(a).forEach(s=>{const d=Math.floor((s.due-t0)/DAY);out[Math.max(0,Math.min(6,d))]++});return out}
+function heat(){const lg=store.get('rvlog',{});let h='';for(let i=27;i>=0;i--){const d=addDays(dayStr(),-i),n=lg[d]||0,l=n===0?0:n<5?1:n<15?2:n<30?3:4;h+=`<i class="hm l${l}" title="${d}: ${n}"></i>`}return `<div class="heat">${h}</div>`}
+function cardsHome(){cg=null;SQ=null;stop();srsMigrate();const all=stats('all'),lim=effLim(),left=Math.max(0,lim-newToday()),f=forecast(),mx=Math.max(1,...f),rv=store.get('cRev',0),ty=store.get('cTy',0),N=daysTo();
+ $('#cardsBox').innerHTML=`<div class="srsbox"><div class="srst"><b>${all.due}</b><span>مستحق</span><b>${Math.min(left,all.nw)}</b><span>جديد النهارده</span><b>${all.mat}</b><span>ثابتة</span>${all.leech?`<b>${all.leech}</b><span>صعبة</span>`:''}</div>
+ <div class="row"><button class="btn" data-x="call">▶ ابدأ مراجعة اليوم (كل الجداول)</button></div>
+ <div class="row"><button class="pill ${rv?'dn':''}" data-x="crev">🔄 عكسي: عربي ← إنجليزي ${rv?'✓':''}</button><button class="pill ${ty?'dn':''}" data-x="cty">⌨️ بالكتابة ${ty?'✓':''}</button></div>
+ <div class="row"><span class="meta">حد الجديد اليومي</span><button class="pill" data-x="clim|-5">−5</button><b>${newLim()}</b><button class="pill" data-x="clim|5">+5</button></div>
+ ${N!=null&&N>=2?`<p class="meta">🎯 وضع الامتحان: الجدول متظبط على تاريخ امتحانك (${lim} جديد في اليوم).</p>`:''}
+ <div class="fcast">${f.map((n,i)=>`<div><i style="height:${Math.round(n/mx*44)+2}px"></i><b>${n}</b><small>${i===0?'النهارده':i===6?'+6':'+'+i}</small></div>`).join('')}</div><p class="meta" style="margin:0">المستحق في الأيام الجاية</p>${heat()}<p class="meta" style="margin:0">مراجعتك في آخر 28 يوم</p></div>
+ <p class="meta">اضغط على الجدول لتذاكر كروته.</p><div class="gl">${G().map((g,i)=>{const s=stats(i);return `<button class="gb ${g.extra?'xx':''}" data-x="cs|${i}"><b>${esc(g.name)}</b><small>${s.tot} كارت · مستحق ${s.due} · جديد ${s.nw}</small></button>`}).join('')}</div>${addForm()}`}
+function cStart(gi){srsMigrate();const a=srsAll(),lim=effLim(),left=Math.max(0,lim-newToday());const due=dueCards(gi),nw=newCards(gi).slice(0,gi==='all'?left:Math.max(left,Math.min(left+10,newCards(gi).length)));
+ const q=[...due,...(gi==='all'?nw.slice(0,left):nw.slice(0,Math.max(left,5)))];cg=gi==='all'?null:gi;SQ={gi,q,cur:null,show:false,done:0,undo:null,ans:'',res:null};if(!q.length){SQ=null;toast('مفيش كروت مستحقة دلوقتي 🎉');return}cNext()}
+function cNext(){if(!SQ.q.length){cDone();return}SQ.cur=SQ.q[0];SQ.show=false;SQ.res=null;cView()}
+function cDone(){const g=SQ.gi,n=SQ.done;SQ=null;$('#cardsBox').innerHTML=`<div class="q" style="text-align:center"><h2 style="margin:0">🎉 خلّصت</h2><p>راجعت ${n} كارت. ${cheerTxt(false)}</p><div class="row"><button class="btn alt" data-x="cback">→ الكروت</button></div></div>`;addPts(Math.min(20,n))}
+function sentOf(e){const w=e.replace(/[.,]/g,'').toLowerCase().split(' ')[0],re=new RegExp('\\b'+w.replace(/[^a-z\-]/g,'')+'\\w*','i');const s=S.find(x=>re.test(plain(x.en)));return s?plain(s.en).replace(re,m=>'«'+m+'»'):''}
+function cView(){const c=SQ.cur,st=srsAll()[c.k]||null,rv=store.get('cRev',0),ty=store.get('cTy',0)&&rv,show=SQ.show;
+ const front=rv?`<div class="cf" dir="rtl">${esc(c.a)}</div>`:`<div class="cf en">${esc(c.e)}</div>`;
+ const sent=show?sentOf(c.e):'';
+ const back=show?`<div class="cb">${rv?`<div class="en cf2">${esc(c.e)}</div>`:`<div dir="auto" class="cf2">${esc(c.a)}</div>`}${sent?`<div class="cs en">${esc(sent)}</div>`:''}${st&&st.leech?'<div class="leech">🩸 كارت صعب، ركّز فيه</div>':''}${SQ.res!=null?`<div class="tyr ${SQ.res?'ok':'xo'}">${SQ.res?'✅ صح':'❌ كتبت: '+esc(SQ.ans)}</div>`:''}</div>`:'';
+ const left=SQ.q.length;
+ let btns;
+ if(!show)btns=ty?`<div class="typed"><input id="cIn" dir="ltr" autocomplete="off" autocapitalize="off" placeholder="اكتب الكلمة بالإنجليزي"><button class="btn" data-x="cchk">تأكيد</button></div><div class="row"><button class="btn alt" data-x="cshow">إظهار الإجابة</button></div>`:`<div class="row"><button class="btn" data-x="cshow">إظهار الإجابة</button></div>`;
+ else btns=`<div class="ans4">${[[1,'مش عارفها','no'],[2,'صعبة',''],[3,'كويسة',''],[4,'سهلة','ez']].map(([q,l,k])=>`<button class="a4 ${k}" data-x="cans|${q}"><b>${l}</b><small>${lblIv(st,q)}</small></button>`).join('')}</div>`;
+ $('#cardsBox').innerHTML=`<div class="row"><button class="btn alt" data-x="cback">→ الكروت</button><span class="meta">باقي ${left}</span></div><div class="sc ${c.x?'xx':''}" data-x="${show?'csay':'cshow'}"><div class="cg en">${esc(c.g)}${st?'':' · جديد'}</div>${front}${back}</div>
+ <div class="row"><button class="btn alt" data-x="csay">🔊 نطق</button>${SQ.undo?'<button class="btn alt" data-x="cundo">↶ تراجع</button>':''}${c.mine?'<button class="btn no" data-x="cdel">🗑 احذف</button>':''}</div>${btns}`;
+ if(!show){const i=$('#cIn');if(i)setTimeout(()=>i.focus(),50);if(!rv)speak(c.e,'en')}}
+function cShow(){if(!SQ||SQ.show)return;const i=$('#cIn');if(i&&SQ.res==null){SQ.ans=i.value.trim()}SQ.show=true;cView();if(store.get('cRev',0))speak(SQ.cur.e,'en')}
+function cChk(){const i=$('#cIn');if(!i||!i.value.trim())return;SQ.ans=i.value.trim();SQ.res=normT(SQ.ans)===normT(SQ.cur.e)?1:0;SQ.show=true;cView();speak(SQ.cur.e,'en')}
+function cAns(q){const c=SQ.cur,a=srsAll(),prev=a[c.k]||null,wasNew=!prev;SQ.undo={c,prev,wasNew,q0:SQ.q.slice()};
+ const ns=srsNext(prev,q);srsPut(c.k,ns);if(wasNew)newBump(1);const lg=store.get('rvlog',{});lg[dayStr()]=(lg[dayStr()]||0)+1;store.set('rvlog',lg);
+ SQ.q.shift();SQ.done++;if(ns.due-Date.now()<20*MIN)SQ.q.splice(Math.min(SQ.q.length,3),0,c);addPts(0);
+ if(SQ.res===0&&q>1)toast('كتبتها غلط، اختار «مش عارفها» أو «صعبة» لو مش متأكد');cNext()}
+function cUndo(){const u=SQ&&SQ.undo;if(!u)return;srsPut(u.c.k,u.prev);if(u.wasNew)newBump(-1);const lg=store.get('rvlog',{});lg[dayStr()]=Math.max(0,(lg[dayStr()]||1)-1);store.set('rvlog',lg);SQ.q=u.q0;SQ.done=Math.max(0,SQ.done-1);SQ.undo=null;SQ.cur=SQ.q[0];SQ.show=false;SQ.res=null;cView()}
 
 /* ---------- progress, rounds, points, badges ---------- */
 const NP=D.story.length,PIDX=D.story.map((_,i)=>S.filter(s=>s.pi===i).map(s=>s.n));
@@ -604,6 +677,26 @@ function dayRemind(){const N=daysTo();if(N==null||N<0||N>1||store.get('exShown',
 function xAct(el){const [a,v,w]=el.dataset.x.split('|');
  const goQuiz=()=>{$$('.view').forEach(x=>x.classList.toggle('on',x.id==='quiz'));$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v==='quiz'));stop()};
  switch(a){
+ case 'bgc':store.set('bgc',v||'');applyLook();break;
+ case 'fsz':store.set('fsz',Math.max(80,Math.min(150,store.get('fsz',100)+ +v)));applyLook();break;
+ case 'bkx':bkExport();break;
+ case 'bki':$('#bkf').click();break;
+ case 'fbk':fbk();break;
+ case 'rec':recMode(true);break;
+ case 'recoff':recMode(false);break;
+ case 'trgo':{const i=$('#trIn');if(i)trGo(i.value,$('#trR'));break}
+ case 'tradd':trAdd(v,w);break;
+ case 'call':cStart('all');break;
+ case 'cs':cStart(+v);break;
+ case 'cback':cardsHome();break;
+ case 'cshow':cShow();break;
+ case 'cchk':cChk();break;
+ case 'cans':cAns(+v);break;
+ case 'cundo':cUndo();break;
+ case 'csay':if(SQ&&SQ.cur)speak(SQ.cur.e,'en');break;
+ case 'crev':store.set('cRev',store.get('cRev',0)?0:1);cardsHome();break;
+ case 'cty':store.set('cTy',store.get('cTy',0)?0:1);cardsHome();break;
+ case 'clim':store.set('newLim',Math.max(0,Math.min(100,newLim()+ +v)));cardsHome();break;
  case 'qs':qs(v);break;
  case 'qchk':typedCheck();break;
  case 'qback':qHome();break;
@@ -628,7 +721,58 @@ case 'exedit':exOpen();break;
  case 'tgsave':{const g=parseFloat($('#tgG').value),m=parseFloat($('#tgM').value);if(!(g>=0)||!(m>0)){toast('اكتب الدرجة والنهائية');break}store.set('tgr',{g,m});qHome();break}
  case 'mexam':$('#mod').hidden=true;goQuiz();qs('exam');break;
  case 'mclose':$('#mod').hidden=true;break}}
-function init(){{const d=$('#aboutD');if(d){d.open=!!store.get('aboutOpen',1);d.addEventListener('toggle',()=>store.set('aboutOpen',d.open?1:0))}}fav=new Set(store.get('fav',[]));onlyFav=false;curN=0;loadVoices();renderList();renderWords();cardsHome();audStat();paintRates();if(store.get('det',0)){$('#det').hidden=false;$('#bt').classList.add('open')}{const s=$('#vSrc');if(s)s.onchange=()=>setVoice(s.value);const a=$('#vArS');if(a)a.onchange=()=>setArSrc(a.value)}syncVoiceUI();acx();loadAll().then(()=>syncVoiceUI());qHome();paintPts();badges();dayRemind();{const p=store.get('pre',{}),x=store.get('preX',0);if(!p.b&&x<3&&!(daysTo()!=null&&daysTo()<=1)){store.set('preX',x+1);openMod('<h2>🔮 قبل ما تبدأ القصة</h2><p class="meta">5 أسئلة تشدّك للقصة. خمّن، ومفيش مشكلة لو غلطت. تقدر تقفل بـ ✕.</p><div id="pqh"></div>');pqOpen('b','#pqh')}}}
+/* ---------- translate / dictionary ---------- */
+const TRC=()=>store.get('trc',{});
+const isAr=s=>/[؀-ۿ]/.test(s);
+async function jget(u){const r=await fetch(u);if(!r.ok)throw 0;return r.json()}
+async function trLookup(q){q=q.trim();const key=q.toLowerCase(),c=TRC();if(c[key])return c[key];
+ const ar=isAr(q),o={q,ar,tr:[],defs:[],syn:[],ant:[],fam:[],loc:[]};
+ const lq=key,locs=[];G().forEach(g=>g.w.forEach(w=>{if(ar?w[1].includes(q):w[0].toLowerCase().includes(lq))locs.push({e:w[0],a:w[1]})}));o.loc=locs.slice(0,8);
+ if(!ar)D.fam.forEach(f=>{if(f.some(x=>x[0].toLowerCase()===lq))o.fam=f.map(x=>({e:x[0],a:x[1],p:x[2]}))});
+ let ok=false;
+ try{const j=await jget('https://api.mymemory.translated.net/get?q='+encodeURIComponent(q)+'&langpair='+(ar?'ar|en':'en|ar'));const s=new Set();if(j.responseData&&j.responseData.translatedText)s.add(j.responseData.translatedText);(j.matches||[]).slice(0,6).forEach(m=>m.translation&&s.add(m.translation));o.tr=[...s].slice(0,4);ok=o.tr.length>0}catch(e){}
+ const w=ar?(o.tr[0]||''):q;
+ if(w&&!/\s/.test(w.trim())){try{const j=await jget('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w.trim().toLowerCase()));const sy=new Set(),an=new Set();(j[0].meanings||[]).forEach(m=>{(m.definitions||[]).slice(0,2).forEach(d=>{o.defs.push({p:m.partOfSpeech,d:d.definition,x:d.example||''});(d.synonyms||[]).forEach(x=>sy.add(x));(d.antonyms||[]).forEach(x=>an.add(x))});(m.synonyms||[]).forEach(x=>sy.add(x));(m.antonyms||[]).forEach(x=>an.add(x))});o.defs=o.defs.slice(0,4);o.syn=[...sy].slice(0,8);o.ant=[...an].slice(0,8);o.en=w}catch(e){}}
+ o.w=w;if(ok||o.defs.length){const c2=TRC(),ks=Object.keys(c2);if(ks.length>300)delete c2[ks[0]];c2[key]=o;store.set('trc',c2)}
+ return o}
+function trHTML(o){if(!o)return '';const h=[];
+ if(o.tr.length)h.push(`<div class="trm ${o.ar?'en':''}" dir="${o.ar?'ltr':'rtl'}"><b>${esc(o.tr[0])}</b>${o.tr.length>1?`<small> · ${o.tr.slice(1).map(esc).join(' · ')}</small>`:''}</div>`);
+ else if(!o.loc.length)h.push('<p class="meta">مفيش ترجمة دلوقتي. اتأكد من النت (النتايج اللي بتجيبها بتتحفظ للأوفلاين).</p>');
+ if(o.loc.length)h.push('<div class="meta">من كلمات المنهج:</div>'+o.loc.map(l=>`<div class="en trl"><b>${esc(l.e)}</b> — <span dir="rtl">${esc(l.a)}</span></div>`).join(''));
+ o.defs.forEach(d=>h.push(`<div class="en trd"><em>${esc(d.p)}</em> ${esc(d.d)}${d.x?`<div class="ex">“${esc(d.x)}”</div>`:''}</div>`));
+ if(o.syn.length)h.push(`<div class="en trs">≈ ${o.syn.map(esc).join(', ')}</div>`);
+ if(o.ant.length)h.push(`<div class="en trs">≠ ${o.ant.map(esc).join(', ')}</div>`);
+ if(o.fam.length)h.push('<div class="meta">مشتقات من المنهج:</div><div class="en trs">'+o.fam.map(f=>`${esc(f.e)} (${esc(f.p)}) ${esc(f.a)}`).join(' · ')+'</div>');
+ const en=o.ar?(o.tr[0]||''):o.q,ar=o.ar?o.q:(o.tr[0]||'');
+ if(en&&ar&&!/\s{2,}/.test(en))h.push(`<div class="row"><button class="btn alt" data-say="${esc(en)}">🔊</button><button class="btn" data-x="tradd|${esc(en)}|${esc(ar)}">➕ أضف لكلماتي وكروتي</button></div>`);
+ return h.join('')}
+let trBusy=0;
+async function trGo(q,host){if(!q.trim())return;host.innerHTML='<p class="meta">بدوّر...</p>';const my=++trBusy;const o=await trLookup(q);if(my!==trBusy)return;host.innerHTML=trHTML(o)}
+function trBox(){return `<div class="trbox"><b>🔎 ترجمة وقاموس (عربي ⇄ إنجليزي)</b><div class="typed"><input id="trIn" placeholder="اكتب كلمة أو جملة بالعربي أو الإنجليزي" autocomplete="off"><button class="btn" data-x="trgo">ترجم</button></div><div id="trR"></div><span class="meta">اضغط مطوّلاً على أي كلمة في القصة وهتترجم فوراً.</span></div>`}
+function trAdd(e,a){const m=mineList();if(!m.some(i=>i.g===MY&&i.e.toLowerCase()===e.toLowerCase()))m.push({g:MY,e,a});store.set('mine',m);renderWords();toast('اتضافت لكلماتي ✅')}
+let lpT=0,lpX=0,lpY=0,lpDone=0;
+function wordAt(x,y){let r=null;if(document.caretRangeFromPoint)r=document.caretRangeFromPoint(x,y);else if(document.caretPositionFromPoint){const c=document.caretPositionFromPoint(x,y);if(c){r=document.createRange();r.setStart(c.offsetNode,c.offset)}}
+ if(!r||r.startContainer.nodeType!==3)return '';const t=r.startContainer.textContent,i=r.startOffset;let a=i,b=i;while(a>0&&/[A-Za-z'’\-]/.test(t[a-1]))a--;while(b<t.length&&/[A-Za-z'’\-]/.test(t[b]))b++;return t.slice(a,b).replace(/^['’\-]+|['’\-]+$/g,'')}
+document.addEventListener('touchstart',e=>{const t=e.target.closest&&e.target.closest('.s .en');if(!t||e.touches.length!==1)return;lpX=e.touches[0].clientX;lpY=e.touches[0].clientY;clearTimeout(lpT);lpT=setTimeout(()=>{const w=wordAt(lpX,lpY);if(w&&w.length>1){lpDone=Date.now();openMod('<h2 class="en" style="margin:0">'+esc(w)+'</h2><div id="trM"></div>');trGo(w,$('#trM'))}},550)},{passive:true});
+document.addEventListener('touchmove',e=>{const t=e.touches[0];if(Math.abs(t.clientX-lpX)>10||Math.abs(t.clientY-lpY)>10)clearTimeout(lpT)},{passive:true});
+['touchend','touchcancel'].forEach(n=>document.addEventListener(n,()=>clearTimeout(lpT),{passive:true}));
+document.addEventListener('contextmenu',e=>{const t=e.target.closest&&e.target.closest('.s .en');if(!t)return;const w=wordAt(e.clientX,e.clientY);if(w&&w.length>1){e.preventDefault();lpDone=Date.now();openMod('<h2 class="en" style="margin:0">'+esc(w)+'</h2><div id="trM"></div>');trGo(w,$('#trM'))}});
+document.addEventListener('click',e=>{if(Date.now()-lpDone<700){e.stopPropagation();e.preventDefault()}},true);
+/* ---------- look, backup, sleep, recording ---------- */
+function applyLook(){const t=store.get('theme','auto'),r=document.documentElement;if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);
+ const bg=store.get('bgc','');r.style.setProperty('--bg',bg||'');if(!bg)r.style.removeProperty('--bg');
+ const dark=bg==='#000000';if(bg){r.style.setProperty('--ink',dark?'#e8edf2':'');if(!dark)r.style.removeProperty('--ink');if(dark){r.style.setProperty('--card','#111')}else r.style.removeProperty('--card')}else{r.style.removeProperty('--ink');r.style.removeProperty('--card')}
+ const f=store.get('fsz',100);document.body.style.zoom=f/100;const v=$('#fsV');if(v)v.textContent=f+'%';const s=$('#thS');if(s)s.value=t}
+function bkExport(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('t1_'))o[k]=localStorage.getItem(k)}
+ const b=new Blob([JSON.stringify({app:'manhag-stories',date:dayStr(),data:o})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='manhag-backup-'+dayStr()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('اتحفظت النسخة ✅')}
+function bkImport(f){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.app!=='manhag-stories'||!j.data)throw 0;const n=Object.keys(j.data).length;if(!confirm('هتسترجع '+n+' عنصر وتستبدل اللي عندك. تكمل؟'))return;Object.entries(j.data).forEach(([k,v])=>{if(k.startsWith('t1_'))try{localStorage.setItem(k,v)}catch(e){}});toast('اتسترجعت ✅');setTimeout(()=>location.reload(),600)}catch(e){toast('الملف ده مش نسخة احتياطية صالحة')}};r.readAsText(f)}
+let slT=0,slI=0,slEnd=0;
+function slSet(m){clearTimeout(slT);clearInterval(slI);slEnd=0;const n=$('#slN');if(!m){if(n)n.textContent='';return}slEnd=Date.now()+m*60000;slT=setTimeout(()=>{stop();slEnd=0;clearInterval(slI);if(n)n.textContent='';const s=$('#slS');if(s)s.value='0';toast('😴 المؤقّت وقّف الصوت. تصبح على خير')},m*60000);
+ const upd=()=>{const l=Math.max(0,Math.ceil((slEnd-Date.now())/60000));if(n)n.textContent='باقي '+l+' د'};upd();slI=setInterval(upd,15000)}
+let wl=null;async function wakeOn(){try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}}
+function recMode(on){document.body.classList.toggle('recm',on);let b=$('#recStop');if(on){if(!b){b=document.createElement('button');b.id='recStop';b.textContent='⏹ إنهاء وضع التسجيل';b.dataset.x='recoff';document.body.appendChild(b)}b.hidden=false;wakeOn();const sp=$('#sp');if(sp)sp.hidden=true;go('u6p1');REP=false;setTimeout(()=>startPlay(1),300)}else{if(b)b.hidden=true;try{wl&&wl.release()}catch(e){};wl=null;stop()}}
+function fbk(){const t='موقع قصص المنهج: '+location.href.split('#')[0];if(navigator.share)navigator.share({title:'قصص المنهج',text:'قيّم الموقع وابعت رأيك لمحمد. '+t}).catch(()=>{});else{try{navigator.clipboard.writeText(t)}catch(e){}toast('اتنسخ الرابط. ابعته لمحمد مع رأيك')}}
+function init(){applyLook();{const d=$('#aboutD');if(d){d.open=!!store.get('aboutOpen',1);d.addEventListener('toggle',()=>store.set('aboutOpen',d.open?1:0))}}fav=new Set(store.get('fav',[]));onlyFav=false;curN=0;loadVoices();renderList();renderWords();cardsHome();audStat();paintRates();if(store.get('det',0)){$('#det').hidden=false;$('#bt').classList.add('open')}{const th=$('#thS');if(th)th.onchange=()=>{store.set('theme',th.value);applyLook()};const sl=$('#slS');if(sl)sl.onchange=()=>slSet(+sl.value);const bf=$('#bkf');if(bf)bf.onchange=()=>{if(bf.files[0])bkImport(bf.files[0]);bf.value=''}}{const s=$('#vSrc');if(s)s.onchange=()=>setVoice(s.value);const a=$('#vArS');if(a)a.onchange=()=>setArSrc(a.value)}syncVoiceUI();acx();loadAll().then(()=>syncVoiceUI());qHome();paintPts();badges();dayRemind();{const p=store.get('pre',{}),x=store.get('preX',0);if(!p.b&&x<3&&!(daysTo()!=null&&daysTo()<=1)){store.set('preX',x+1);openMod('<h2>🔮 قبل ما تبدأ القصة</h2><p class="meta">5 أسئلة تشدّك للقصة. خمّن، ومفيش مشكلة لو غلطت. تقدر تقفل بـ ✕.</p><div id="pqh"></div>');pqOpen('b','#pqh')}}}
 
 /* one delegated handler for every tap */
 document.addEventListener('click',e=>{const T=e.target;
@@ -639,7 +783,7 @@ document.addEventListener('click',e=>{const T=e.target;
  el=T.closest('.tabs button');if(el){$$('.view').forEach(x=>x.classList.toggle('on',x.id===el.dataset.v));$$('.tabs button').forEach(b=>b.classList.toggle('on',b===el));if(el.dataset.v!=='story')stop();return}
  el=T.closest('[data-sec]');if(el){const t=$('#sec'+el.dataset.sec);t&&t.scrollIntoView({behavior:'smooth',block:'start'});return}
  el=T.closest('[data-say]');if(el){speak(el.dataset.say,'en');return}
- el=T.closest('[data-g]');if(el){openGroup(+el.dataset.g);return}
+ el=T.closest('[data-g]');if(el){cStart(+el.dataset.g);return}
  el=T.closest('[data-sp]');if(el){const k=s10(10*+el.dataset.sp);setK('en',k);setK('ar',k);return}
  el=T.closest('[data-st]');if(el){const [l,d]=el.dataset.st.split(':');setK(l,(l==='en'?SEN:SAR)+ +d);return}
  el=T.closest('[data-del]');if(el){const [g,e]=el.dataset.del.split('|');if(delMine(g,e)){renderWords();cardsHome()}return}
@@ -650,14 +794,9 @@ document.addEventListener('click',e=>{const T=e.target;
   else if(a==='show'){document.body.classList.contains('hide-ar')?c.classList.toggle('show'):c.classList.toggle('hide1')}
   else if(a==='fav'){fav.has(n)?fav.delete(n):fav.add(n);store.set('fav',[...fav]);el.classList.toggle('on');$('#favN').textContent=fav.size?`${fav.size} في المفضلة`:''}return}
  el=T.closest('[data-act]');if(el){const a=el.dataset.act,g=cg==null?null:G()[cg];
-  if(a==='flip'){const f=$('#fc').classList.toggle('flip');speak(g.w[deck[ci]][0],'en')}
-  else if(a==='csay')speak(g.w[deck[ci]][0],'en');
-  else if(a==='addw'){addWord(el.closest('.addf'))}else if(a==='cback')cardsHome();else if(a==='creset'){store.set('kn_'+g.name,[]);openGroup(cg)}
-  else if(a==='cshuf')openGroup(cg,true);
-  else if(a==='cdel'){const w=g.w[deck[ci]];if(delMine(g.mine?MY:g.name,w[0])){renderWords();if(G()[cg]&&G()[cg].w.length)openGroup(cg);else cardsHome()}}
-  else if(a==='cnext'){ci=(ci+1)%deck.length;cardView()}else if(a==='cprev'){ci=(ci-1+deck.length)%deck.length;cardView()}
-  else if(a==='cno'){ci=(ci+1)%deck.length;cardView()}
-  else if(a==='cok'){const k=knownOf(g.name);k.push(g.w[deck[ci]][0]);store.set('kn_'+g.name,k);deck.splice(ci,1);if(ci>=deck.length)ci=0;cardView()}return}
+  if(a==='addw'){addWord(el.closest('.addf'))}
+  else if(a==='cdel'&&SQ&&SQ.cur){const c=SQ.cur;if(delMine(c.k.split('|')[0],c.e)){srsPut(c.k,null);SQ.q=SQ.q.filter(x=>x.k!==c.k);renderWords();cNext()}}
+  return}
  el=T.closest('button');if(!el)return;
  if(el.id==='gear'){const s=$('#sp');if(s)s.hidden=!s.hidden;return}
  if(el.id==='bGuide'){openMod(GUIDE);return}
@@ -688,7 +827,7 @@ const GUIDE=`<h2>📘 دليل الاستخدام</h2>
 <h3>٤. من غير نت</h3><p>من ⚙ اضغط «حمّل الأصوات للأوفلاين» مرة واحدة وأنت على نت، وبعدها الصفحة والصوت يشتغلوا بدون نت.</p>
 <h3>٥. التحميل</h3><p>من ⚙ حمّل القصة PDF، أو حمّل الصوت كملف واحد (إنجليزي فقط أو إنجليزي + عربي) واسمعه على أي جهاز.</p>
 <h3>٦. عشان تستفيد أكتر</h3><ol><li>اسمع القصة مرة وإنت تتابع بعينك.</li><li>اسمعها تاني وانت مخفي العربي.</li><li>راجع الكروت والقاموس.</li><li>اختبر نفسك، وأعد اللي غلطت فيه.</li><li>كل يوم شوية أحسن من يوم واحد طويل.</li></ol>`;
-const NEWS=[{v:11,d:'9 ديسمبر',t:[['امتحان المستر في الصفحة الرئيسية','سجّل التاريخ والمحتوى بالترتيب (وحدة كاملة أو بارت). فيه عدّاد تنازلي من يوم التسجيل، والوحدات والبارتات المطلوبة بتبقى باللون الأحمر.'],['صوت عربي أوضح','العربي دلوقتي بتشكيل صحيح للنص، فالنطق أحسن بكتير. وهو نفسه اللي في الملفات اللي بتحمّلها.'],['سرعة طبيعية','التبطيء والتسريع بقوا من تسجيلات بسرعات مختلفة بدل ما الصوت يتمطّط، فالصوت واضح من غير تشويش. والخطوة 0.1.'],['فجوة للترديد','من السهم ▴ فعّل «فجوة للترديد»، وبعد كل جملة إنجليزي بيسيب فجوة بقدرها عشان تردّد. وتقدر تقفلها.'],['معاني بنفس اللون','معنى الكلمة بالعربي في الجملة بيظهر بنفس لون الكلمة الإنجليزي (أخضر للدرس وأزرق للمضافة).'],['أسئلة أحسن ونقاط 100%','أسئلة قبل وبعد القصة بقت عن الأفكار الأساسية، ومن يجيب 100% ياخد نقاط أكتر.']]},{v:10,d:'8 ديسمبر',t:[['تقدّم الفقرات','زرار «✓ خلّصت الفقرة» عند كل فقرة، وبتتحسب لوحدها لو سمعتها كلها بـ «شغّل الكل». بعد 100% بتبدأ جولات مراجعة من صفر.'],['نقاط وشارات','نقاط ومستويات وأيام ورا بعض وشارات وكلمات تشجيع. اضغط على النقاط تشوف إنجازاتك.'],['أسئلة قبل وبعد القصة','5 أسئلة تخمّن فيها قبل ما تقرأ، وتجاوبها بعد القصة وتشوف التحسّن.'],['تبويب الاختبارات','اختبار سريع، اختبار بالكتابة، امتحان شامل، وامتحان وكروت من أخطائك (الكلمة بتتشال بعد 3 إجابات صح متباعدة).'],['تاريخ امتحان المستر','حدّد التاريخ وهتطلع خريطة مذاكرة، وبانر تذكير، وملف تنبيهات للتقويم، وسجّل درجتك الحقيقية وقارنها بتدريبك.']]},{v:9,d:'8 ديسمبر',t:[['صوت إنجليزي وصوت عربي منفصلين','من ⚙ اختار كل واحد لوحده: مثلًا إنجليزي بصوت الجهاز وعربي مسجّل. التشغيل في الخلفية بيشتغل لما الاتنين مسجّلين.'],['اختبار الصوت','بيشتغل لما تضغط عليه بس، وبيقول الجملة بالإنجليزي وبعدها بالعربي.'],['فجوة 0.3 ثانية','بين الإنجليزي والعربي وبين الجمل في الصوت المسجّل.'],['مسح كلماتك','زرار 🗑 في الكروت وزرار ✕ في القاموس لمسح أي كلمة ضفتها.'],['نبذة عن القصة','بتفضل مفتوحة أو مقفولة زي ما سيبتها.']]},{v:8,d:'8 ديسمبر',t:[['تشغيل في الخلفية وعلى القفل','شغّل القصة وبعدين اقفل الشاشة أو افتح تطبيق تاني. التشغيل يكمّل بالصوت المسجّل (إنجليزي وعربي)، وتتحكم من شريط الإشعارات. صوت الجهاز بيقف في الخلفية.'],['صوت عربي مسجّل','العربي دلوقتي مسجّل وفوري، من ⚙ ← العربي. تقدر ترجع لصوت الجهاز.'],['سرعة منفصلة للإنجليزي والعربي','من السهم ▴ تحت، و − و+ بدرجات صغيرة. والتغيير يحصل والقصة شغّالة.'],['تحميل القصة PDF والصوت','من ⚙ ← التحميل. الصوت ملف واحد، إنجليزي فقط أو مع العربي، بصوت 1 أو 2 أو 3.'],['مشاركة ونسخ الرابط','من ⚙.'],['العدّ التنازلي لشهر 6','في الصفحة الرئيسية.'],['كارت «القصة»','قصة المنهج المقررة، تتضاف قريبًا.']]}];
+const NEWS=[{v:12,d:'9 ديسمبر',t:[['كروت متباعدة','الكروت دلوقتي بتتكرر على فترات (مش عارفها / صعبة / كويسة / سهلة)، مع عكسي عربي←إنجليزي، كتابة، وتراجع، وحد جديد يومي، ومراجعة اليوم لكل الجداول.'],['ترجمة وقاموس','في تبويب قاموس: ترجم أي كلمة عربي أو إنجليزي مع تعريف ومثال ومرادف وضد، وضيفها لكلماتك. واضغط مطوّلاً على أي كلمة في القصة.'],['تظليل الكلمة','الكلمة الإنجليزية بتتلوّن بالأصفر وقت نطقها.'],['الشكل','وضع فاتح/داكن، ألوان خلفية، وحجم الخط.'],['مؤقّت النوم ووضع التسجيل ونسخة احتياطية','في ⚙ الإعدادات.']]},{v:11,d:'9 ديسمبر',t:[['امتحان المستر في الصفحة الرئيسية','سجّل التاريخ والمحتوى بالترتيب (وحدة كاملة أو بارت). فيه عدّاد تنازلي من يوم التسجيل، والوحدات والبارتات المطلوبة بتبقى باللون الأحمر.'],['صوت عربي أوضح','العربي دلوقتي بتشكيل صحيح للنص، فالنطق أحسن بكتير. وهو نفسه اللي في الملفات اللي بتحمّلها.'],['سرعة طبيعية','التبطيء والتسريع بقوا من تسجيلات بسرعات مختلفة بدل ما الصوت يتمطّط، فالصوت واضح من غير تشويش. والخطوة 0.1.'],['فجوة للترديد','من السهم ▴ فعّل «فجوة للترديد»، وبعد كل جملة إنجليزي بيسيب فجوة بقدرها عشان تردّد. وتقدر تقفلها.'],['معاني بنفس اللون','معنى الكلمة بالعربي في الجملة بيظهر بنفس لون الكلمة الإنجليزي (أخضر للدرس وأزرق للمضافة).'],['أسئلة أحسن ونقاط 100%','أسئلة قبل وبعد القصة بقت عن الأفكار الأساسية، ومن يجيب 100% ياخد نقاط أكتر.']]},{v:10,d:'8 ديسمبر',t:[['تقدّم الفقرات','زرار «✓ خلّصت الفقرة» عند كل فقرة، وبتتحسب لوحدها لو سمعتها كلها بـ «شغّل الكل». بعد 100% بتبدأ جولات مراجعة من صفر.'],['نقاط وشارات','نقاط ومستويات وأيام ورا بعض وشارات وكلمات تشجيع. اضغط على النقاط تشوف إنجازاتك.'],['أسئلة قبل وبعد القصة','5 أسئلة تخمّن فيها قبل ما تقرأ، وتجاوبها بعد القصة وتشوف التحسّن.'],['تبويب الاختبارات','اختبار سريع، اختبار بالكتابة، امتحان شامل، وامتحان وكروت من أخطائك (الكلمة بتتشال بعد 3 إجابات صح متباعدة).'],['تاريخ امتحان المستر','حدّد التاريخ وهتطلع خريطة مذاكرة، وبانر تذكير، وملف تنبيهات للتقويم، وسجّل درجتك الحقيقية وقارنها بتدريبك.']]},{v:9,d:'8 ديسمبر',t:[['صوت إنجليزي وصوت عربي منفصلين','من ⚙ اختار كل واحد لوحده: مثلًا إنجليزي بصوت الجهاز وعربي مسجّل. التشغيل في الخلفية بيشتغل لما الاتنين مسجّلين.'],['اختبار الصوت','بيشتغل لما تضغط عليه بس، وبيقول الجملة بالإنجليزي وبعدها بالعربي.'],['فجوة 0.3 ثانية','بين الإنجليزي والعربي وبين الجمل في الصوت المسجّل.'],['مسح كلماتك','زرار 🗑 في الكروت وزرار ✕ في القاموس لمسح أي كلمة ضفتها.'],['نبذة عن القصة','بتفضل مفتوحة أو مقفولة زي ما سيبتها.']]},{v:8,d:'8 ديسمبر',t:[['تشغيل في الخلفية وعلى القفل','شغّل القصة وبعدين اقفل الشاشة أو افتح تطبيق تاني. التشغيل يكمّل بالصوت المسجّل (إنجليزي وعربي)، وتتحكم من شريط الإشعارات. صوت الجهاز بيقف في الخلفية.'],['صوت عربي مسجّل','العربي دلوقتي مسجّل وفوري، من ⚙ ← العربي. تقدر ترجع لصوت الجهاز.'],['سرعة منفصلة للإنجليزي والعربي','من السهم ▴ تحت، و − و+ بدرجات صغيرة. والتغيير يحصل والقصة شغّالة.'],['تحميل القصة PDF والصوت','من ⚙ ← التحميل. الصوت ملف واحد، إنجليزي فقط أو مع العربي، بصوت 1 أو 2 أو 3.'],['مشاركة ونسخ الرابط','من ⚙.'],['العدّ التنازلي لشهر 6','في الصفحة الرئيسية.'],['كارت «القصة»','قصة المنهج المقررة، تتضاف قريبًا.']]}];
 function newsHTML(){return '<h2>🆕 ما الجديد</h2><p>التحديثات العملية بس، من غير التعديلات الشكلية.</p>'+NEWS.map(n=>`<h3>تحديث ${n.v} · ${n.d}</h3>`+n.t.map(([a,b])=>`<div class="nw"><b>${a}</b><small>${b}</small></div>`).join('')).join('')}
 function openMod(h){$('#mb').innerHTML=h;$('#mod').hidden=false;$('#mod .card').scrollTop=0}
 function newDot(){const d=$('#newDot');if(d)d.hidden=(+store.get('newsSeen',0))>=NEWS[0].v}
@@ -698,11 +837,11 @@ function copyLink(){const u=siteURL();const fb=()=>{const a=document.createEleme
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(()=>toast('تم نسخ الرابط ✓')).catch(fb);else fb()}
 function shareLink(){const d={title:'قصص المنهج',text:'قصص إنجليزي للمنهج بالصوت والكروت والاختبارات',url:siteURL()};if(navigator.share)navigator.share(d).catch(()=>{});else copyLink()}
 function addWord(box){if(!box)return;const e=box.querySelector('[name=e]').value.trim(),a=box.querySelector('[name=a]').value.trim(),g=box.querySelector('[name=g]').value;
- if(!e||!a){warn('اكتب الكلمة ومعناها');return}warn('');const m=mineList();if(!m.some(i=>i.g===g&&i.e.toLowerCase()===e.toLowerCase()))m.push({g,e,a});store.set('mine',m);renderWords();if(cg==null)cardsHome()}
+ if(!e||!a){warn('اكتب الكلمة ومعناها');return}warn('');const m=mineList();if(!m.some(i=>i.g===g&&i.e.toLowerCase()===e.toLowerCase()))m.push({g,e,a});store.set('mine',m);renderWords();if(!SQ)cardsHome()}
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='qIn'){e.preventDefault();typedCheck();return}if(e.key==='Enter'&&e.target.closest&&e.target.closest('.addf')){e.preventDefault();addWord(e.target.closest('.addf'))}});
 /* updates: open copies reload themselves when a newer version.json is published; saved words stay in this device */
 if('serviceWorker' in navigator&&location.protocol.slice(0,4)==='http')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
-const VERSION='11';
+const VERSION='12';
 async function checkUpdate(){
   if(location.protocol.slice(0,4)!=='http')return;
   try{
