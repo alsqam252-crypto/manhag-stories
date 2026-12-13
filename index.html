@@ -166,6 +166,7 @@ details.dg .sa,details.dg .cmps{padding:0 12px 12px;display:grid;gap:10px}
 ::highlight(spk){background:#fde047;color:#111}
 .ans4.two{grid-template-columns:1fr 1fr}.cbar{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin:6px 0}
 .grades{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.grades .unit{min-height:140px}.grades .unit b{direction:rtl}
+.wx .w.df{flex:1}.cdf{cursor:pointer;font-size:1.05em}
 </style>
 <div id="fab"><button id="gear" aria-label="الإعدادات" title="الإعدادات">⚙</button><button id="bGuide" aria-label="دليل الاستخدام" title="دليل الاستخدام">📘</button><button id="bNews" aria-label="ما الجديد" title="ما الجديد">🆕<i class="dot" id="newDot" hidden></i></button></div>
 <div id="mod" hidden><div class="card"><button id="mx" aria-label="إغلاق">✕</button><div id="mb"></div></div></div>
@@ -373,7 +374,7 @@ const saHTML=()=>`<details class="dg" data-k="sa"><summary>المرادفات و
 const cmpHTML=()=>`<details class="dg" data-k="cmp"><summary>الفروق اللغوية (${D.notice.length})</summary><div class="cmps">${D.notice.map(n=>`<div class="cols c${n.length}">${n.map(([e,a,ex,exa],i)=>`<div class="col k${i}"><button class="cw" data-say="${esc(e)}">${esc(e)} 🔊</button><div class="cm">${esc(a)}</div><button class="ce" data-say="${esc(ex.replace(/[{}]/g,''))}">${esc(ex).replace(/\{(.+?)\}/g,'<u>$1</u>')}</button><div class="cea">${esc(exa)}</div></div>`).join('')}</div>`).join('')}</div></details>`;
 function lesson(){
  return `<button class="back" data-go="${PREP?'pu2':'u6'}">→ Unit ${PREP?2:6}</button><header><h1 class="en" style="text-align:center">${TITLE}</h1><p>${PREP?'3 إعدادي · الوحدة 2 · الجزء 1':'الوحدة 6 · الجزء '+PART} · ${S.length} جملة بالصوت + مفردات + اختبار</p></header><div id="warn"></div>
-  <details class="about" id="dlTop" ${PREP?'hidden':''}><summary>⬇ تحميل القصة (صوت / PDF)</summary><div class="dlbox"><div class="row"><a class="btn alt" href="${PART===2?'story-p2.pdf':'story.pdf'}" download="${TITLE.replace(/ /g,'-')}.pdf">📄 القصة PDF</a></div>
+  <details class="about" id="dlTop"><summary>⬇ تحميل القصة (صوت / PDF)</summary><div class="dlbox"><div class="row"><a class="btn alt" href="${PREP?'story-e2p1.pdf':PART===2?'story-p2.pdf':'story.pdf'}" download="${TITLE.replace(/ /g,'-')}.pdf">📄 القصة PDF</a></div>
    <div class="row"><select id="dlK"><option value="both">إنجليزي + عربي</option><option value="en">إنجليزي فقط</option></select></div><div class="row"><select id="dlG" onchange="paintX()"><option value="auto">فجوة تلقائية</option><option value="none">بدون فجوة</option><option value="man">فجوة يدوية</option></select><input id="dlGs" type="number" min="0" max="10" step="0.1" value="0.5" style="width:70px;display:none"><button class="btn alt" id="pDl" data-x="dlg">🎧 حمّل الصوت</button></div><span class="meta" id="dlN"></span></div></details>
  <nav class="tabs"><button data-v="story" class="on">📖 القصة</button><button data-v="cards">🃏 كروت</button><button data-v="quiz">🎯 اختبارات</button><button data-v="words">🔤 قاموس</button></nav>
  <section id="story" class="view on">
@@ -401,7 +402,6 @@ function lesson(){
    <label>الوضع<select id="thS"><option value="auto">تلقائي</option><option value="light">فاتح</option><option value="dark">داكن</option></select></label>
    <div class="row" id="bgs"><span class="meta">الخلفية</span><button class="sw" data-x="bgc|" style="background:#f6f7f4" aria-label="افتراضي"></button><button class="sw" data-x="bgc|#fbf3e1" style="background:#fbf3e1" aria-label="كريمي"></button><button class="sw" data-x="bgc|#e6f4ec" style="background:#e6f4ec" aria-label="أخضر"></button><button class="sw" data-x="bgc|#e8eefb" style="background:#e8eefb" aria-label="أزرق"></button><button class="sw" data-x="bgc|#ffffff" style="background:#fff" aria-label="أبيض"></button><button class="sw" data-x="bgc|#000000" style="background:#000" aria-label="أسود"></button></div>
    <div class="row"><span class="meta">حجم الخط</span><button class="pill" data-x="fsz|-10">A−</button><b id="fsV"></b><button class="pill" data-x="fsz|10">A+</button></div></div>
-  <div class="dlbox"><b>🃏 الكروت</b><label>أزرار التقييم<select id="c4S"><option value="0">زرّين (عرفتها / ماعرفتهاش)</option><option value="1">أربعة (مش عارفها / صعبة / كويسة / سهلة)</option></select></label></div>
   <div class="dlbox"><b>⏱ مؤقّت النوم</b><div class="row"><select id="slS"><option value="0">بدون</option><option value="10">10 دقايق</option><option value="20">20 دقيقة</option><option value="30">30 دقيقة</option><option value="45">45 دقيقة</option><option value="60">ساعة</option><option value="90">ساعة ونص</option></select><span class="meta" id="slN"></span></div>
    <div class="row"><button class="btn alt" data-x="rec">🎙 وضع التسجيل (تشغيل متواصل وشاشة نضيفة)</button></div></div>
   <div class="dlbox"><b>💾 نسخة احتياطية</b><span class="meta">بتحفظ تقدمك وكلماتك وكروتك وامتحانك في ملف.</span><div class="row"><button class="btn alt" data-x="bkx">⬇ احفظ نسخة</button><button class="btn alt" data-x="bki">⬆ استرجع نسخة</button></div><input type="file" id="bkf" accept=".json,application/json" hidden></div>
@@ -463,70 +463,45 @@ const POS={n:'اسم',v:'فعل',adj:'صفة',adv:'حال'},FC=['#047857','#1d4e
 const famHTML=()=>`<details class="dg" data-k="fam"><summary>المشتقات: عائلات الكلمات (${D.fam.length})</summary><p class="meta" style="padding:0 12px">كل كلمة ومشتقاتها بنفس اللون. الغامق: من الكتاب. الفاتح: إضافة منّا. تحت كل كلمة نوعها.</p><div class="fams">${D.fam.map((f,i)=>`<div class="fam" style="--c:${FC[i%6]}">${f.map(([e,a,p,b])=>`<button class="fm ${b?'bk':'ad'}" data-say="${esc(e)}"><b>${esc(e)}</b><em>${POS[p]} · ${p}</em><small>${esc(a)}</small></button>`).join('')}</div>`).join('')}</div></details>`;
 function renderWords(){const box=$('#wordsBox');if(!box)return;const open=new Set($$('#wordsBox details[open]').map(d=>d.dataset.k));
  const skip=['Synonyms','Antonyms','Notice the Difference','Derivatives'];
- box.innerHTML=trBox()+addForm()+G().filter(g=>!skip.includes(g.name)).map(g=>`<details class="dg" data-k="${esc(g.name)}"><summary><bdi>${esc(g.name)}</bdi> (${g.w.length})</summary><div class="wg">${g.w.length?g.w.map(([e,a,m])=>`<div class="wx"><button class="w ${g.extra?'xx':''}" data-say="${esc(e)}"><b>${esc(e)}</b><span>${esc(a)}</span></button>${m?`<button class="dl" data-del="${esc(g.mine?MY:g.name)}|${esc(e)}" aria-label="حذف">✕</button>`:''}</div>`).join(''):'<p class="meta">لا توجد كلمات بعد.</p>'}</div></details>`).join('')+famHTML()+saHTML()+cmpHTML();
+ box.innerHTML=trBox()+addForm()+G().filter(g=>!skip.includes(g.name)).map(g=>`<details class="dg" data-k="${esc(g.name)}"><summary><bdi>${esc(g.name)}</bdi> (${g.w.length})</summary><div class="wg">${g.w.length?g.w.map(([e,a,m])=>`<div class="wx"><button class="w ${g.extra?'xx':''}" data-say="${esc(e)}"><b>${esc(e)}</b>${defOf(a)?'':`<span>${esc(a)}</span>`}</button>${defOf(a)?`<button class="w df" data-say="${esc(defOf(a))}"><span>${defText(a)}</span></button>`:''}${m?`<button class="dl" data-del="${esc(g.mine?MY:g.name)}|${esc(e)}" aria-label="حذف">✕</button>`:''}</div>`).join(''):'<p class="meta">لا توجد كلمات بعد.</p>'}</div></details>`).join('')+famHTML()+saHTML()+cmpHTML();
  $$('#wordsBox details').forEach(d=>{if(open.has(d.dataset.k))d.open=true})}
-/* ---------- spaced-repetition cards ---------- */
-const DAY=864e5,MIN=6e4;
-const srsAll=()=>store.get('srs',{}),srsPut=(k,v)=>{const a=srsAll();if(v)a[k]=v;else delete a[k];store.set('srs',a)};
-const cKey=(g,e)=>g+'|'+e;
-const newLim=()=>+store.get('newLim',20);
-function srsMigrate(){if(store.get('srsM',0))return;G().forEach(g=>{const kn=knownOf(g.name);g.w.forEach(w=>{if(kn.includes(w[0]))srsPut(cKey(g.mine?MY:g.name,w[0]),{s:'rev',i:7,ef:2.3,l:0,due:Date.now()+3*DAY})})});store.set('srsM',1)}
-function cardsOf(gi){const out=[];G().forEach((g,i)=>{if(gi!=='all'&&gi!==i)return;g.w.forEach(w=>out.push({k:cKey(g.mine?MY:g.name,w[0]),gi:i,g:g.name,e:w[0],a:w[1],mine:w[2],x:g.extra}))});return out}
-const newToday=()=>{const o=store.get('newd',{});return o.d===dayStr()?o.n:0};
-const newBump=n=>{store.set('newd',{d:dayStr(),n:Math.max(0,newToday()+n)})};
-function effLim(){const N=daysTo();if(N!=null&&N>=2){const total=cardsOf('all').filter(c=>!srsAll()[c.k]).length;return Math.max(newLim(),Math.ceil(total/(N-1)))}return newLim()}
-function srsNext(st,q){const now=Date.now();let s=st?{...st}:{s:'new',i:0,ef:2.3,l:0};
- if(s.s==='new'||s.s==='learn'){
-  if(q===1){s.s='learn';s.due=now+MIN}else if(q===2){s.s='learn';s.due=now+6*MIN}
-  else if(q===3){s.i=Math.max(1,s.i||1);s.s='rev';s.due=now+s.i*DAY}else{s.i=Math.max(4,(s.i||1)*2);s.s='rev';s.due=now+s.i*DAY;s.ef=Math.min(3,s.ef+.1)}
- }else{
-  if(q===1){s.l=(s.l||0)+1;s.ef=Math.max(1.3,s.ef-.2);s.s='learn';s.i=Math.max(1,Math.round(s.i*.4));s.due=now+10*MIN;if(s.l>=4)s.leech=1}
-  else if(q===2){s.i=Math.max(s.i+1,Math.round(s.i*1.2));s.ef=Math.max(1.3,s.ef-.15);s.due=now+s.i*DAY}
-  else if(q===3){s.i=Math.max(s.i+1,Math.round(s.i*s.ef));s.due=now+s.i*DAY}
-  else{s.i=Math.max(s.i+2,Math.round(s.i*s.ef*1.3));s.ef=Math.min(3,s.ef+.15);s.due=now+s.i*DAY}}
- return s}
-function lblIv(st,q){const s=srsNext(st,q),d=s.due-Date.now();if(d<MIN*2)return '<دقيقة';if(d<DAY)return Math.round(d/MIN)+' د';const n=Math.round(d/DAY);return n===1?'يوم':n<=10?n+' أيام':n+' يوم'}
+/* ---------- flashcards: go through a table, then repeat all or only the missed ones ---------- */
 let SQ=null;
-function dueCards(gi){const now=Date.now(),a=srsAll();return cardsOf(gi).filter(c=>a[c.k]&&a[c.k].due<=now).sort((x,y)=>a[x.k].due-a[y.k].due)}
-function newCards(gi){const a=srsAll();return cardsOf(gi).filter(c=>!a[c.k])}
-function stats(gi){const a=srsAll(),all=cardsOf(gi),now=Date.now();return {tot:all.length,due:all.filter(c=>a[c.k]&&a[c.k].due<=now).length,nw:all.filter(c=>!a[c.k]).length,mat:all.filter(c=>a[c.k]&&a[c.k].s==='rev'&&a[c.k].i>=21).length,leech:all.filter(c=>a[c.k]&&a[c.k].leech).length}}
-function forecast(){const a=srsAll(),out=[0,0,0,0,0,0,0],t0=new Date(dayStr()+'T00:00:00').getTime();Object.values(a).forEach(s=>{const d=Math.floor((s.due-t0)/DAY);out[Math.max(0,Math.min(6,d))]++});return out}
-function heat(){const lg=store.get('rvlog',{});let h='';for(let i=27;i>=0;i--){const d=addDays(dayStr(),-i),n=lg[d]||0,l=n===0?0:n<5?1:n<15?2:n<30?3:4;h+=`<i class="hm l${l}" title="${d}: ${n}"></i>`}return `<div class="heat">${h}</div>`}
-function cardsHome(){cg=null;SQ=null;stop();srsMigrate();const all=stats('all'),lim=effLim(),left=Math.max(0,lim-newToday()),f=forecast(),mx=Math.max(1,...f),rv=store.get('cRev',0),ty=store.get('cTy',0),N=daysTo();
- $('#cardsBox').innerHTML=`<div class="srsbox"><div class="srst"><b>${all.due}</b><span>مستحق</span><b>${Math.min(left,all.nw)}</b><span>جديد النهارده</span><b>${all.mat}</b><span>ثابتة</span>${all.leech?`<b>${all.leech}</b><span>صعبة</span>`:''}</div>
- <div class="row"><button class="btn" data-x="call">▶ ابدأ مراجعة اليوم (كل الجداول)</button></div>
- <div class="row"><button class="pill ${rv?'dn':''}" data-x="crev">🔄 عكسي: عربي ← إنجليزي ${rv?'✓':''}</button>${rv?`<button class="pill ${ty?'dn':''}" data-x="cty">⌨️ بالكتابة ${ty?'✓':''}</button>`:''}</div>
- <div class="row"><span class="meta">حد الجديد اليومي</span><button class="pill" data-x="clim|-5">−5</button><b>${newLim()}</b><button class="pill" data-x="clim|5">+5</button></div>
- ${N!=null&&N>=2?`<p class="meta">🎯 وضع الامتحان: الجدول متظبط على تاريخ امتحانك (${lim} جديد في اليوم).</p>`:''}
- <details class="dg"><summary>📊 إحصائيات وتوقّعات</summary><div class="fcast">${f.map((n,i)=>`<div><i style="height:${Math.round(n/mx*44)+2}px"></i><b>${n}</b><small>${i===0?'النهارده':i===6?'+6':'+'+i}</small></div>`).join('')}</div><p class="meta" style="margin:0">المستحق في الأيام الجاية</p>${heat()}<p class="meta" style="margin:0">مراجعتك في آخر 28 يوم</p></details></div>
- <p class="meta">اضغط على الجدول لتذاكر كروته.</p><div class="gl">${G().map((g,i)=>{const s=stats(i);return `<button class="gb ${g.extra?'xx':''}" data-x="cs|${i}"><b>${esc(g.name)}</b><small>${s.tot} كارت · مستحق ${s.due} · جديد ${s.nw}</small></button>`}).join('')}</div>${addForm()}`}
-function cStart(gi){srsMigrate();const a=srsAll(),lim=effLim(),left=Math.max(0,lim-newToday());const due=dueCards(gi),nw=newCards(gi).slice(0,gi==='all'?left:Math.max(left,Math.min(left+10,newCards(gi).length)));
- const q=[...due,...(gi==='all'?nw.slice(0,left):nw.slice(0,Math.max(left,5)))];cg=gi==='all'?null:gi;SQ={gi,q,cur:null,show:false,done:0,undo:null,ans:'',res:null};if(!q.length){SQ=null;toast('مفيش كروت مستحقة دلوقتي 🎉');return}cNext()}
+const cKey=(g,e)=>g+'|'+e;
+/* a long English definition is read aloud like the word itself; its Arabic gloss in (…) is not */
+const defOf=a=>{const d=String(a).replace(/\s*\([^)]*\)\s*$/,'').trim();return /^[A-Za-z]/.test(d)&&d.split(/\s+/).length>3?d:''};
+function cardsOf(gi){const out=[];G().forEach((g,i)=>{if(gi!=='all'&&gi!==i)return;g.w.forEach(w=>out.push({k:cKey(g.mine?MY:g.name,w[0]),g:g.name,e:w[0],a:w[1],mine:w[2],x:g.extra}))});return out}
+function cardsHome(){cg=null;SQ=null;stop();const rv=store.get('cRev',0),ty=store.get('cTy',0);
+ $('#cardsBox').innerHTML=`<div class="row"><button class="pill ${rv?'dn':''}" data-x="crev">🔄 عكسي: عربي ← إنجليزي ${rv?'✓':''}</button>${rv?`<button class="pill ${ty?'dn':''}" data-x="cty">⌨️ بالكتابة ${ty?'✓':''}</button>`:''}</div>
+ <p class="meta">اضغط على الجدول اللي هتسمّعه.</p><div class="gl">${G().map((g,i)=>`<button class="gb ${g.extra?'xx':''}" data-x="cs|${i}"><b>${esc(g.name)}</b><small>${g.w.length} كارت</small></button>`).join('')}<button class="gb" data-x="call"><b>📚 كل الجداول</b><small>${cardsOf('all').length} كارت</small></button></div>${addForm()}`}
+function cStart(gi){const all=cardsOf(gi);if(!all.length){toast('الجدول ده لسه فاضي');return}cg=gi==='all'?null:gi;cRun(gi,all,false)}
+function cRun(gi,q,onlyWrong){SQ={gi,q:q.slice(),n:q.length,onlyWrong,wrong:[],ok:0,cur:null,show:false,undo:null,ans:'',res:null};cNext()}
 function cNext(){if(!SQ.q.length){cDone();return}SQ.cur=SQ.q[0];SQ.show=false;SQ.res=null;cView()}
-function cDone(){const g=SQ.gi,n=SQ.done;SQ=null;$('#cardsBox').innerHTML=`<div class="q" style="text-align:center"><h2 style="margin:0">🎉 خلّصت</h2><p>راجعت ${n} كارت. ${cheerTxt(false)}</p><div class="row"><button class="btn alt" data-x="cback">→ الكروت</button></div></div>`;addPts(Math.min(20,n))}
+function cDone(){SQ.cur=null;const w=SQ.wrong.length;$('#cardsBox').innerHTML=`<div class="q" style="text-align:center"><h2 style="margin:0">${w?'خلّصت':'🎉 خلّصت ومفيش غلط'}</h2><p>✅ عرفت <b>${SQ.ok}</b> من <b>${SQ.n}</b>${w?` · ❌ غلطت في <b>${w}</b>`:''}</p>
+ ${w?`<div class="row"><button class="btn" data-x="cwr">❌ سمّع اللي غلطت فيه بس (${w})</button></div>`:''}<div class="row"><button class="btn ${w?'alt':''}" data-x="cre">↻ عيد من الأول</button><button class="btn alt" data-x="cback">→ الكروت</button></div></div>`;
+ if(!SQ.onlyWrong&&!SQ.paid){SQ.paid=1;addPts(Math.min(20,SQ.n))}}
 function sentOf(e){const w=e.replace(/[.,]/g,'').toLowerCase().split(' ')[0],re=new RegExp('\\b'+w.replace(/[^a-z\-]/g,'')+'\\w*','i');const s=S.find(x=>re.test(plain(x.en)));return s?plain(s.en).replace(re,m=>'«'+m+'»'):''}
-function cView(){const c=SQ.cur,st=srsAll()[c.k]||null,rv=store.get('cRev',0),ty=store.get('cTy',0)&&rv,show=SQ.show,c4=store.get('c4',0);
- const front=rv?`<div class="cf" dir="rtl">${esc(c.a)}</div>`:`<div class="cf en">${esc(c.e)}</div>`;
+const defBtn=a=>{const d=defOf(a);return d?`<button class="ib" data-x="cdef">🔊 التعريف</button>`:''};
+const defText=a=>`<bdi dir="ltr" style="display:block">${esc(defOf(a))} 🔊</bdi><bdi style="display:block">${esc(String(a).slice(defOf(a).length).trim())}</bdi>`;
+const meanHTML=(a,cls)=>{const d=defOf(a);return d?`<div dir="auto" class="${cls} cdf" data-x="cdef">${defText(a)}</div>`:`<div dir="auto" class="${cls}">${esc(a)}</div>`};
+function cView(){const c=SQ.cur,rv=store.get('cRev',0),ty=store.get('cTy',0)&&rv,show=SQ.show;
+ const front=rv?meanHTML(c.a,'cf'):`<div class="cf en">${esc(c.e)}</div>`;
  const sent=show?sentOf(c.e):'';
- const back=show?`<div class="cb">${rv?`<div class="en cf2">${esc(c.e)}</div>`:`<div dir="auto" class="cf2">${esc(c.a)}</div>`}${sent?`<div class="cs en">${esc(sent)}</div>`:''}${st&&st.leech?'<div class="leech">🩸 كارت صعب، ركّز فيه</div>':''}${SQ.res!=null?`<div class="tyr ${SQ.res?'ok':'xo'}">${SQ.res?'✅ صح':'❌ كتبت: '+esc(SQ.ans)}</div>`:''}</div>`:'';
- let btns;
+ const back=show?`<div class="cb">${rv?`<div class="en cf2">${esc(c.e)}</div>`:meanHTML(c.a,'cf2')}${sent?`<div class="cs en">${esc(sent)}</div>`:''}${SQ.res!=null?`<div class="tyr ${SQ.res?'ok':'xo'}">${SQ.res?'✅ صح':'❌ كتبت: '+esc(SQ.ans)}</div>`:''}</div>`:'';
+ let btns='';
  if(!show)btns=ty?`<div class="typed"><input id="cIn" dir="ltr" autocomplete="off" autocapitalize="off" placeholder="اكتب الكلمة بالإنجليزي"><button class="btn" data-x="cchk">تأكيد</button></div>`:'';
- else btns=`<div class="ans4 ${c4?'':'two'}">${(c4?[[1,'مش عارفها','no'],[2,'صعبة',''],[3,'كويسة',''],[4,'سهلة','ez']]:[[1,'❌ ماعرفتهاش','no'],[3,'✅ عرفتها','ez']]).map(([q,l,k])=>`<button class="a4 ${k}" data-x="cans|${q}"><b>${l}</b><small>${lblIv(st,q)}</small></button>`).join('')}</div>`;
- const hint=show?'اضغط على الكارت لإخفاء الإجابة':'فكّر في المعنى، وبعدين اضغط على الكارت';
- $('#cardsBox').innerHTML=`<div class="row"><button class="btn alt" data-x="cback">→ الكروت</button><span class="meta">باقي ${SQ.q.length}</span></div>
- <div class="cbar"><button class="pill ${rv?'dn':''}" data-x="crev">🔄 عكسي ${rv?'✓':''}</button>${rv?`<button class="pill ${ty?'dn':''}" data-x="cty">⌨️ كتابة ${ty?'✓':''}</button>`:''}<button class="pill" data-x="clim|-5">−5</button><span class="meta">جديد ${newLim()}</span><button class="pill" data-x="clim|5">+5</button></div>
- <div class="sc ${c.x?'xx':''}" data-x="ctog"><div class="cg en">${esc(c.g)}${st?'':' · جديد'}</div>${front}${back}<div class="meta" style="margin-top:10px">${hint}</div></div>
- <div class="row"><button class="btn alt" data-x="csay">🔊 نطق</button>${SQ.undo?'<button class="btn alt" data-x="cundo">↶ تراجع</button>':''}${c.mine?'<button class="btn no" data-act="cdel">🗑 احذف</button>':''}</div>${btns}`;
+ else btns=`<div class="ans4 two"><button class="a4 no" data-x="cans|0"><b>❌ غلطت</b></button><button class="a4 ez" data-x="cans|1"><b>✅ عرفتها</b></button></div>`;
+ const hint=show?'اضغط على الكارت لإخفاء الإجابة':'فكّر، وبعدين اضغط على الكارت';
+ $('#cardsBox').innerHTML=`<div class="row"><button class="btn alt" data-x="cback">→ الكروت</button><button class="btn alt" data-x="cre">↻ من الأول</button><span class="meta">${SQ.onlyWrong?'الغلط بس · ':''}باقي ${SQ.q.length} من ${SQ.n}</span></div>
+ <div class="cbar"><button class="pill ${rv?'dn':''}" data-x="crev">🔄 عكسي ${rv?'✓':''}</button>${rv?`<button class="pill ${ty?'dn':''}" data-x="cty">⌨️ كتابة ${ty?'✓':''}</button>`:''}</div>
+ <div class="sc ${c.x?'xx':''}" data-x="ctog"><div class="cg en">${esc(c.g)}</div>${front}${back}<div class="meta" style="margin-top:10px">${hint}</div></div>
+ <div class="row"><button class="btn alt" data-x="csay">🔊 نطق</button>${!rv||show?defBtn(c.a):''}${SQ.undo?'<button class="btn alt" data-x="cundo">↶ تراجع</button>':''}${c.mine?'<button class="btn no" data-act="cdel">🗑 احذف</button>':''}</div>${btns}`;
  if(!show){const i=$('#cIn');if(i)setTimeout(()=>i.focus(),50);if(!rv)speak(c.e,'en')}}
-function cTog(){if(!SQ)return;if(SQ.show){SQ.show=false;SQ.res=null;cView()}else cShow()}
-function cTop(){if(!SQ)return;const have=new Set(SQ.q.map(c=>c.k));if(SQ.cur)have.add(SQ.cur.k);const left=Math.max(0,effLim()-newToday()-SQ.q.filter(c=>!srsAll()[c.k]).length);let add=newCards(SQ.gi).filter(c=>!have.has(c.k)).slice(0,left);SQ.q.push(...add)}
+function cTog(){if(!SQ||!SQ.cur)return;if(SQ.show){SQ.show=false;SQ.res=null;cView()}else cShow()}
 function cShow(){if(!SQ||SQ.show)return;const i=$('#cIn');if(i&&SQ.res==null){SQ.ans=i.value.trim()}SQ.show=true;cView();if(store.get('cRev',0))speak(SQ.cur.e,'en')}
 function cChk(){const i=$('#cIn');if(!i||!i.value.trim())return;SQ.ans=i.value.trim();SQ.res=normT(SQ.ans)===normT(SQ.cur.e)?1:0;SQ.show=true;cView();speak(SQ.cur.e,'en')}
-function cAns(q){const c=SQ.cur,a=srsAll(),prev=a[c.k]||null,wasNew=!prev;SQ.undo={c,prev,wasNew,q0:SQ.q.slice()};
- const ns=srsNext(prev,q);srsPut(c.k,ns);if(wasNew)newBump(1);const lg=store.get('rvlog',{});lg[dayStr()]=(lg[dayStr()]||0)+1;store.set('rvlog',lg);
- SQ.q.shift();SQ.done++;if(ns.due-Date.now()<20*MIN)SQ.q.splice(Math.min(SQ.q.length,3),0,c);addPts(0);
- if(SQ.res===0&&q>1)toast('كتبتها غلط، اختار «مش عارفها» أو «صعبة» لو مش متأكد');cNext()}
-function cUndo(){const u=SQ&&SQ.undo;if(!u)return;srsPut(u.c.k,u.prev);if(u.wasNew)newBump(-1);const lg=store.get('rvlog',{});lg[dayStr()]=Math.max(0,(lg[dayStr()]||1)-1);store.set('rvlog',lg);SQ.q=u.q0;SQ.done=Math.max(0,SQ.done-1);SQ.undo=null;SQ.cur=SQ.q[0];SQ.show=false;SQ.res=null;cView()}
+function cAns(ok){const c=SQ.cur;SQ.undo={q:SQ.q.slice(),wrong:SQ.wrong.slice(),ok:SQ.ok};if(ok&&SQ.res!==0)SQ.ok++;else SQ.wrong.push(c);SQ.q.shift();cNext()}
+function cUndo(){const u=SQ&&SQ.undo;if(!u)return;SQ.q=u.q;SQ.wrong=u.wrong;SQ.ok=u.ok;SQ.undo=null;SQ.cur=SQ.q[0];SQ.show=false;SQ.res=null;cView()}
 
 /* ---------- progress, rounds, points, badges ---------- */
 const NP=D.story.length,PIDX=D.story.map((_,i)=>S.filter(s=>s.pi===i).map(s=>s.n));
@@ -569,7 +544,7 @@ const heardPass=s=>{if(lastHl&&lastHl!==s.n)heardAdd(lastHl);lastHl=s.n};
 const heardEnd=()=>{if(lastHl){heardAdd(lastHl);lastHl=0}};
 
 /* ---------- quiz engine: quick, typed, story questions, mistakes, exam ---------- */
-const core=D.vocab.filter(g=>!g.extra&&!['Invitation'].includes(g.name)).flatMap(g=>g.w);
+const core=D.vocab.filter(g=>!g.extra&&!['Invitation','Definitions','Irregular Verbs'].includes(g.name)).flatMap(g=>g.w);
 const terms=[...new Set(S.flatMap(s=>[...s.en.matchAll(/\*\*(.+?)\*\*/g)].map(m=>m[1].replace(/[.,;:!?"“”]/g,'').trim()).filter(t=>t&&!/\s/.test(t)&&/^[A-Za-z\-]+$/.test(t)).map(t=>t.toLowerCase())))];
 const pick1=a=>a[Math.random()*a.length|0];
 function mkBlank(){let s,parts,idxs;do{s=pick1(S);parts=s.en.split(/(\*\*.+?\*\*)/);idxs=parts.map((p,i)=>p.startsWith('**')&&/^[A-Za-z\-]+$/.test(p.slice(2,-2).replace(/[.,;:!?"“”]/g,''))?i:-1).filter(i=>i>=0)}while(!idxs.length);
@@ -666,7 +641,7 @@ function planList(){const e=store.get('exd','');if(!e)return[];const N=daysTo();
   if(i===N){lab='📍 يوم امتحان المستر';tk=['اقرا ملخص الكلمات','الامتحان الشامل لو حابب','بالتوفيق ✨']}
   else if(i===N-1){lab='📝 الامتحان الشامل';tk=['امتحان شامل (20 سؤال)','امتحان من أخطائي','سماع القصة كلها مرة']}
   else if(i===N-2&&N>=3){lab='🛟 يوم احتياطي';tk=['عوّض أي حاجة فاتتك','كمّل أي فقرة ناقصة']}
-  else if(i<F){const a=i*per,b=Math.min(NP,a+per);if(a<NP)tk=['اسمع وخلّص الفقرات من '+(a+1)+' لـ '+b,'كروت الكلمات الجديدة'];lab='📖 قراءة';if(!tk.length)tk=['مراجعة'];}
+  else if(i<F){const a=i*per,b=Math.min(NP,a+per);if(a<NP)tk=['اسمع وخلّص الفقرات من '+(a+1)+' لـ '+b,'سمّع كروت الكلمات'];lab='📖 قراءة';if(!tk.length)tk=['مراجعة'];}
   else{lab='🔁 مراجعة';tk=['جولة مراجعة: شغّل الكل','كروت + اختبار سريع','امتحان من أخطائي']}
   pl.push({d,i,lab,tk})}
  return pl}
@@ -736,6 +711,9 @@ function xAct(el){const [a,v,w]=el.dataset.x.split('|');
  case 'dlg':dlRender();break;
  case 'call':cStart('all');break;
  case 'cs':cStart(+v);break;
+ case 'cwr':if(SQ)cRun(SQ.gi,SQ.wrong,true);break;
+ case 'cre':if(SQ)cRun(SQ.gi,cardsOf(SQ.gi),false);break;
+ case 'cdef':if(SQ&&SQ.cur)speak(defOf(SQ.cur.a),'en');break;
  case 'cback':cardsHome();break;
  case 'cshow':cShow();break;
  case 'cchk':cChk();break;
@@ -745,7 +723,6 @@ function xAct(el){const [a,v,w]=el.dataset.x.split('|');
  case 'crev':store.set('cRev',store.get('cRev',0)?0:1);SQ?(SQ.show=false,SQ.res=null,cView()):cardsHome();break;
  case 'ctog':cTog();break;
  case 'cty':store.set('cTy',store.get('cTy',0)?0:1);SQ?cView():cardsHome();break;
- case 'clim':store.set('newLim',Math.max(0,Math.min(100,newLim()+ +v)));if(SQ){cTop();cView()}else cardsHome();break;
  case 'qs':qs(v);break;
  case 'qchk':typedCheck();break;
  case 'qback':qHome();break;
@@ -825,7 +802,7 @@ function paintX(){const g=$('#rgM');if(!g)return;g.textContent=RG?'يدوي':'ت
 
 let LAME=null;function lameLoad(){return LAME||(LAME=new Promise(r=>{if(window.lamejs)return r(true);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';s.onload=()=>r(!!window.lamejs);s.onerror=()=>r(false);document.head.appendChild(s)}))}
 async function dlRender(){const n=$('#dlN'),b=$('#pDl');if(b.disabled)return;if(engDev()||(($('#dlK').value==='both')&&!arRec())){toast('التحميل بالأصوات المسجّلة بس (غيّر الصوت من ⚙)');return}
- {const md=$('#dlK').value;if(!window.DL_RENDER&&$('#dlG').value==='auto'&&(md==='en'||store.get('pTitle',1))){const a=document.createElement('a');a.href='audio/dl/p'+PART+'-'+AVOICE+'-'+md+'.mp3?v='+VERSION;a.download=TITLE.replace(/ /g,'-')+'-'+md+'.mp3';document.body.appendChild(a);a.click();a.remove();n.textContent='✅ التحميل بدأ';return}}
+ {const md=$('#dlK').value;if(!window.DL_RENDER&&$('#dlG').value==='auto'&&(md==='en'||store.get('pTitle',1))){const a=document.createElement('a');a.href='audio/dl/'+(PREP?'e2p1':'p'+PART)+'-'+AVOICE+'-'+md+'.mp3?v='+VERSION;a.download=TITLE.replace(/ /g,'-')+'-'+md+'.mp3';document.body.appendChild(a);a.click();a.remove();n.textContent='✅ التحميل بدأ';return}}
  b.disabled=true;const sv=[SEN,SAR,REP];try{stop();await acx();await loadAll();SEN=SAR=10;REP=false;await needTiers();const sr=AC.sampleRate,mode=$('#dlK').value,gm=$('#dlG').value,gs=Math.max(0,Math.min(10,+$('#dlGs').value||0));
  const Q=buildQ(S,0,mode,0,mode!=='en'&&store.get('pTitle',1)),parts=[];let tot=0;
  for(let k=0;k<Q.length;k++){const it=Q[k],x=clipX(it.l,it.t,0);if(!x)continue;const nx=Q[k+1];let gp=gm==='none'?0:gm==='man'?gs:(it.l==='en'?x.length/sr+.15:.3);if(gm!=='none'){if(nx&&nx.ttl)gp+=.4;if(it.ttl)gp+=.3}
@@ -859,7 +836,7 @@ document.addEventListener('click',e=>{const T=e.target;
   else if(a==='fav'){fav.has(n)?fav.delete(n):fav.add(n);store.set('fav',[...fav]);el.classList.toggle('on');$('#favN').textContent=fav.size?`${fav.size} في المفضلة`:''}return}
  el=T.closest('[data-act]');if(el){const a=el.dataset.act,g=cg==null?null:G()[cg];
   if(a==='addw'){addWord(el.closest('.addf'))}
-  else if(a==='cdel'&&SQ&&SQ.cur){const c=SQ.cur;if(delMine(c.k.split('|')[0],c.e)){srsPut(c.k,null);SQ.q=SQ.q.filter(x=>x.k!==c.k);renderWords();cNext()}}
+  else if(a==='cdel'&&SQ&&SQ.cur){const c=SQ.cur;if(delMine(c.k.split('|')[0],c.e)){SQ.n--;SQ.q=SQ.q.filter(x=>x.k!==c.k);renderWords();cNext()}}
   return}
  el=T.closest('button');if(!el)return;
  if(el.id==='gear'){const s=$('#sp');if(s)s.hidden=!s.hidden;return}
@@ -879,7 +856,7 @@ document.addEventListener('click',e=>{const T=e.target;
  else if(el.id==='pTest'){loadVoices();if(engDev()||ARSRC==='dev')warn('أصوات الجهاز: '+voices.length+' | إنجليزي: '+(pick('en')?pick('en').name:'افتراضي')+' | عربي: '+(pick('ar')?pick('ar').name:'غير متوفر'));sample()}
  else if(el.id==='pCopy')copyLink();else if(el.id==='pShare')shareLink()
  else if(el.id==='qNext')qNext();else if(el.id==='qSay'&&Q)speak(Q.say,'en')});
-async function offline(){const n=$('#offN');const fs=[];for(const [k,a] of [D1,D2].flatMap(x=>Object.entries(x.audio))){a.files.forEach((f,i)=>{if(k==='ar'||i<2)fs.push(f)});if(a.tiers&&(k==='ar'||k===AVOICE))for(const T of Object.values(a.tiers))T.files.forEach(f=>fs.push(f))}
+async function offline(){const n=$('#offN');const fs=[];for(const [k,a] of [D1,D2,D3].flatMap(x=>Object.entries(x.audio))){a.files.forEach((f,i)=>{if(k==='ar'||i<2)fs.push(f)});if(a.tiers&&(k==='ar'||k===AVOICE))for(const T of Object.values(a.tiers))T.files.forEach(f=>fs.push(f))}
  const sizes=await Promise.all(fs.map(f=>fetch(f,{method:'HEAD'}).then(r=>+r.headers.get('content-length')||3e6).catch(()=>3e6)));const tot=sizes.reduce((a,b)=>a+b,0);let done=0,bad=0;n.textContent='0%';
  for(let i=0;i<fs.length;i++){try{const r=await fetch(fs[i]);if(!r.ok)throw 0;const rd=r.body&&r.body.getReader();
    if(rd){for(;;){const {done:d,value}=await rd.read();if(d)break;done+=value.length;n.textContent=Math.min(99,Math.round(done/tot*100))+'%'}}else{await r.arrayBuffer();done+=sizes[i];n.textContent=Math.min(99,Math.round(done/tot*100))+'%'}}catch(e){bad++;done+=sizes[i]}}
@@ -887,11 +864,11 @@ async function offline(){const n=$('#offN');const fs=[];for(const [k,a] of [D1,D
 const GUIDE=`<h2>📘 دليل الاستخدام</h2>
 <h3>١. القصة</h3><ol><li>اضغط أي كلمة إنجليزية في القصة لتسمعها فورًا. الأخضر: كلمات الدرس، الأزرق: كلمات مضافة.</li><li>«شغّل الكل» يقرأ القصة كلها، والشريط تحت فيه السابق والتالي و«من الأول». وسهم ▴ يفتح السرعة واختيار إنجليزي/عربي.</li><li>تقدر تقفل الشاشة أو تفتح تطبيق تاني والقصة تكمّل بالصوت المسجّل، وتتحكم من إشعارات الموبايل.</li><li>🙈 يخفي العربي لتختبر نفسك، و👁 يظهر أو يخفي ترجمة جملة واحدة، و⭐ للمفضلة.</li></ol>
 <h3>٢. الصوت والسرعة</h3><ol><li>من ⚙ اختار صوت 1 أو 2 أو 3، أو صوت الجهاز. الصوت بيتفعّل ويسمعك جملة تجريبية.</li><li>السرعة منفصلة للإنجليزي والعربي، بـ − و+ (0.1 كل مرة)، أو بالاختصارات. وتتغيّر والقصة شغّالة.</li><li>«فجوة للترديد» (من السهم ▴) تسيب فجوة بعد كل جملة إنجليزي عشان تردّد وراها.</li></ol>
-<h3>٣. الكروت والقاموس والاختبار</h3><ol><li>الكروت: اضغط الكارت يتقلب. «حافظها» يشيله من الدور، و«ابدأ من جديد» يرجّعه.</li><li>القاموس: افتح أي جدول واضغط الكلمة تسمعها. تقدر تضيف كلمة بنفسك (بتتحفظ على جهازك). المشتقات متجمّعة في عائلات بألوان.</li><li>الاختبار: أسئلة متنوعة، واسمع الكلمة بعد الإجابة.</li></ol>
+<h3>٣. الكروت والقاموس والاختبار</h3><ol><li>الكروت: اختار الجدول، فكّر، واضغط الكارت يتقلب، وبعدين «عرفتها» أو «غلطت». في الآخر سمّع الغلط بس أو عيد من الأول.</li><li>القاموس: افتح أي جدول واضغط الكلمة تسمعها. تقدر تضيف كلمة بنفسك (بتتحفظ على جهازك). المشتقات متجمّعة في عائلات بألوان.</li><li>الاختبار: أسئلة متنوعة، واسمع الكلمة بعد الإجابة.</li></ol>
 <h3>٤. من غير نت</h3><p>من ⚙ اضغط «حمّل الأصوات للأوفلاين» مرة واحدة وأنت على نت، وبعدها الصفحة والصوت يشتغلوا بدون نت.</p>
 <h3>٥. التحميل</h3><p>من «⬇ تحميل القصة» فوق في صفحة القصة حمّل القصة PDF، أو حمّل الصوت كملف واحد (إنجليزي فقط أو إنجليزي + عربي) واسمعه على أي جهاز.</p>
 <h3>٦. عشان تستفيد أكتر</h3><ol><li>اسمع القصة مرة وإنت تتابع بعينك.</li><li>اسمعها تاني وانت مخفي العربي.</li><li>راجع الكروت والقاموس.</li><li>اختبر نفسك، وأعد اللي غلطت فيه.</li><li>كل يوم شوية أحسن من يوم واحد طويل.</li></ol>`;
-const NEWS=[{v:21,d:'13 ديسمبر',t:[['قسم الصف الثالث الإعدادي','الموقع بيفتح على اختيار الصف. أول قصة إعدادي: الوحدة 2 · الجزء 1 (Four Words).']]},{v:19,d:'13 ديسمبر',t:[['قصة الجزء 2 بقت أقصر','اتكتبت من جديد في 105 جملة بدل 151، بكل كلمات الدرس.']]},{v:18,d:'13 ديسمبر',t:[['التحميل أسرع','ملف الصوت بقى جاهز وبينزل على طول، إلا لو اخترت فجوة غير التلقائية.'],['مكانه فوق','«⬇ تحميل القصة» بقى في أعلى صفحة القصة بدل الإعدادات.']]},{v:17,d:'13 ديسمبر',t:[['قصة الجزء 1','عدلنا في أحداثها وأسماء الشخصيات، والكلمات زي ما هي.'],['قصة الجزء 2','شيلنا تلوين القاعدة، وبقت للكلمات بس زي الجزء 1.']]},{v:16,d:'13 ديسمبر',t:[['الوحدة 6 · الجزء 2','قصة Why Hanging Out Matters بالصوت والكروت والقاموس والاختبارات.']]},{v:15,d:'10 ديسمبر',t:[['عربي أوضح','صلحت نطق 17 جملة وعنوان كانت فيها أخطاء، واختبرتها آلياً قبل وبعد (الأخطاء قلّت)، وده في الصفحة وفي الملفات.'],['ترتيب','شيلت أزرار ما لهاش لازمة من الكروت.']]},{v:14,d:'9 ديسمبر',t:[['اسم الفقرة','بين كل فقرتين فجوة صغيرة، وبعدها ينطق اسم الفقرة الجديدة وتبدأ. تقدر توقفه من 🔽 (زر 📢).'],['فجوة الترديد بإيدك','تلقائي أو يدوي بخطوات 0.1 ثانية.'],['تكرار فقرة','🔂 بيكرر الفقرة اللي بتشغّلها 2 أو 3 أو 5 أو 10 مرات.'],['تحميل بفجوة','اختار تحميل بدون فجوة أو تلقائية أو بالثواني اللي تحبها (بالأصوات المسجّلة).']]},{v:13,d:'9 ديسمبر',t:[['كروت أبسط','زرّين بس: عرفتها / ماعرفتهاش. الضغطة التانية على الكارت بتخفي الإجابة. وزر عكسي وعدد الكلمات الجديدة بقوا جوه المذاكرة نفسها. الأزرار الأربعة اختيارية من ⚙.'],['تشغيل في الخلفية','اتحسّن على الأيفون والأندرويد، وصوت الجهاز كمان بيكمل لما الشاشة تقفل (بيعتمد على الموبايل).']]},{v:12,d:'9 ديسمبر',t:[['كروت متباعدة','الكروت دلوقتي بتتكرر على فترات (مش عارفها / صعبة / كويسة / سهلة)، مع عكسي عربي←إنجليزي، كتابة، وتراجع، وحد جديد يومي، ومراجعة اليوم لكل الجداول.'],['ترجمة وقاموس','في تبويب قاموس: ترجم أي كلمة عربي أو إنجليزي مع تعريف ومثال ومرادف وضد، وضيفها لكلماتك. واضغط مطوّلاً على أي كلمة في القصة.'],['تظليل الكلمة','الكلمة الإنجليزية بتتلوّن بالأصفر وقت نطقها.'],['الشكل','وضع فاتح/داكن، ألوان خلفية، وحجم الخط.'],['مؤقّت النوم ووضع التسجيل ونسخة احتياطية','في ⚙ الإعدادات.']]},{v:11,d:'9 ديسمبر',t:[['امتحان المستر في الصفحة الرئيسية','سجّل التاريخ والمحتوى بالترتيب (وحدة كاملة أو بارت). فيه عدّاد تنازلي من يوم التسجيل، والوحدات والبارتات المطلوبة بتبقى باللون الأحمر.'],['صوت عربي أوضح','العربي دلوقتي بتشكيل صحيح للنص، فالنطق أحسن بكتير. وهو نفسه اللي في الملفات اللي بتحمّلها.'],['سرعة طبيعية','التبطيء والتسريع بقوا من تسجيلات بسرعات مختلفة بدل ما الصوت يتمطّط، فالصوت واضح من غير تشويش. والخطوة 0.1.'],['فجوة للترديد','من السهم ▴ فعّل «فجوة للترديد»، وبعد كل جملة إنجليزي بيسيب فجوة بقدرها عشان تردّد. وتقدر تقفلها.'],['معاني بنفس اللون','معنى الكلمة بالعربي في الجملة بيظهر بنفس لون الكلمة الإنجليزي (أخضر للدرس وأزرق للمضافة).'],['أسئلة أحسن ونقاط 100%','أسئلة قبل وبعد القصة بقت عن الأفكار الأساسية، ومن يجيب 100% ياخد نقاط أكتر.']]},{v:10,d:'8 ديسمبر',t:[['تقدّم الفقرات','زرار «✓ خلّصت الفقرة» عند كل فقرة، وبتتحسب لوحدها لو سمعتها كلها بـ «شغّل الكل». بعد 100% بتبدأ جولات مراجعة من صفر.'],['نقاط وشارات','نقاط ومستويات وأيام ورا بعض وشارات وكلمات تشجيع. اضغط على النقاط تشوف إنجازاتك.'],['أسئلة قبل وبعد القصة','5 أسئلة تخمّن فيها قبل ما تقرأ، وتجاوبها بعد القصة وتشوف التحسّن.'],['تبويب الاختبارات','اختبار سريع، اختبار بالكتابة، امتحان شامل، وامتحان وكروت من أخطائك (الكلمة بتتشال بعد 3 إجابات صح متباعدة).'],['تاريخ امتحان المستر','حدّد التاريخ وهتطلع خريطة مذاكرة، وبانر تذكير، وملف تنبيهات للتقويم، وسجّل درجتك الحقيقية وقارنها بتدريبك.']]},{v:9,d:'8 ديسمبر',t:[['صوت إنجليزي وصوت عربي منفصلين','من ⚙ اختار كل واحد لوحده: مثلًا إنجليزي بصوت الجهاز وعربي مسجّل. التشغيل في الخلفية بيشتغل لما الاتنين مسجّلين.'],['اختبار الصوت','بيشتغل لما تضغط عليه بس، وبيقول الجملة بالإنجليزي وبعدها بالعربي.'],['فجوة 0.3 ثانية','بين الإنجليزي والعربي وبين الجمل في الصوت المسجّل.'],['مسح كلماتك','زرار 🗑 في الكروت وزرار ✕ في القاموس لمسح أي كلمة ضفتها.'],['نبذة عن القصة','بتفضل مفتوحة أو مقفولة زي ما سيبتها.']]},{v:8,d:'8 ديسمبر',t:[['تشغيل في الخلفية وعلى القفل','شغّل القصة وبعدين اقفل الشاشة أو افتح تطبيق تاني. التشغيل يكمّل بالصوت المسجّل (إنجليزي وعربي)، وتتحكم من شريط الإشعارات. صوت الجهاز بيقف في الخلفية.'],['صوت عربي مسجّل','العربي دلوقتي مسجّل وفوري، من ⚙ ← العربي. تقدر ترجع لصوت الجهاز.'],['سرعة منفصلة للإنجليزي والعربي','من السهم ▴ تحت، و − و+ بدرجات صغيرة. والتغيير يحصل والقصة شغّالة.'],['تحميل القصة PDF والصوت','من ⚙ ← التحميل. الصوت ملف واحد، إنجليزي فقط أو مع العربي، بصوت 1 أو 2 أو 3.'],['مشاركة ونسخ الرابط','من ⚙.'],['العدّ التنازلي لشهر 6','في الصفحة الرئيسية.'],['كارت «القصة»','قصة المنهج المقررة، تتضاف قريبًا.']]}];
+const NEWS=[{v:22,d:'14 ديسمبر',t:[['كروت للتسميع بس','اختار الجدول وسمّع. في الآخر: سمّع الغلط بس أو عيد من الأول. شيلنا المراجعة المجدولة والإحصائيات.'],['أصوات قصة الإعدادي','بقت مسجّلة، وفيها PDF وتحميل صوت.'],['التعريفات','اضغط على التعريف الطويل عشان تسمعه.']]},{v:21,d:'13 ديسمبر',t:[['قسم الصف الثالث الإعدادي','الموقع بيفتح على اختيار الصف. أول قصة إعدادي: الوحدة 2 · الجزء 1 (Four Words).']]},{v:19,d:'13 ديسمبر',t:[['قصة الجزء 2 بقت أقصر','اتكتبت من جديد في 105 جملة بدل 151، بكل كلمات الدرس.']]},{v:18,d:'13 ديسمبر',t:[['التحميل أسرع','ملف الصوت بقى جاهز وبينزل على طول، إلا لو اخترت فجوة غير التلقائية.'],['مكانه فوق','«⬇ تحميل القصة» بقى في أعلى صفحة القصة بدل الإعدادات.']]},{v:17,d:'13 ديسمبر',t:[['قصة الجزء 1','عدلنا في أحداثها وأسماء الشخصيات، والكلمات زي ما هي.'],['قصة الجزء 2','شيلنا تلوين القاعدة، وبقت للكلمات بس زي الجزء 1.']]},{v:16,d:'13 ديسمبر',t:[['الوحدة 6 · الجزء 2','قصة Why Hanging Out Matters بالصوت والكروت والقاموس والاختبارات.']]},{v:15,d:'10 ديسمبر',t:[['عربي أوضح','صلحت نطق 17 جملة وعنوان كانت فيها أخطاء، واختبرتها آلياً قبل وبعد (الأخطاء قلّت)، وده في الصفحة وفي الملفات.'],['ترتيب','شيلت أزرار ما لهاش لازمة من الكروت.']]},{v:14,d:'9 ديسمبر',t:[['اسم الفقرة','بين كل فقرتين فجوة صغيرة، وبعدها ينطق اسم الفقرة الجديدة وتبدأ. تقدر توقفه من 🔽 (زر 📢).'],['فجوة الترديد بإيدك','تلقائي أو يدوي بخطوات 0.1 ثانية.'],['تكرار فقرة','🔂 بيكرر الفقرة اللي بتشغّلها 2 أو 3 أو 5 أو 10 مرات.'],['تحميل بفجوة','اختار تحميل بدون فجوة أو تلقائية أو بالثواني اللي تحبها (بالأصوات المسجّلة).']]},{v:13,d:'9 ديسمبر',t:[['كروت أبسط','زرّين بس: عرفتها / ماعرفتهاش. الضغطة التانية على الكارت بتخفي الإجابة. وزر عكسي وعدد الكلمات الجديدة بقوا جوه المذاكرة نفسها. الأزرار الأربعة اختيارية من ⚙.'],['تشغيل في الخلفية','اتحسّن على الأيفون والأندرويد، وصوت الجهاز كمان بيكمل لما الشاشة تقفل (بيعتمد على الموبايل).']]},{v:12,d:'9 ديسمبر',t:[['كروت متباعدة','الكروت دلوقتي بتتكرر على فترات (مش عارفها / صعبة / كويسة / سهلة)، مع عكسي عربي←إنجليزي، كتابة، وتراجع، وحد جديد يومي، ومراجعة اليوم لكل الجداول.'],['ترجمة وقاموس','في تبويب قاموس: ترجم أي كلمة عربي أو إنجليزي مع تعريف ومثال ومرادف وضد، وضيفها لكلماتك. واضغط مطوّلاً على أي كلمة في القصة.'],['تظليل الكلمة','الكلمة الإنجليزية بتتلوّن بالأصفر وقت نطقها.'],['الشكل','وضع فاتح/داكن، ألوان خلفية، وحجم الخط.'],['مؤقّت النوم ووضع التسجيل ونسخة احتياطية','في ⚙ الإعدادات.']]},{v:11,d:'9 ديسمبر',t:[['امتحان المستر في الصفحة الرئيسية','سجّل التاريخ والمحتوى بالترتيب (وحدة كاملة أو بارت). فيه عدّاد تنازلي من يوم التسجيل، والوحدات والبارتات المطلوبة بتبقى باللون الأحمر.'],['صوت عربي أوضح','العربي دلوقتي بتشكيل صحيح للنص، فالنطق أحسن بكتير. وهو نفسه اللي في الملفات اللي بتحمّلها.'],['سرعة طبيعية','التبطيء والتسريع بقوا من تسجيلات بسرعات مختلفة بدل ما الصوت يتمطّط، فالصوت واضح من غير تشويش. والخطوة 0.1.'],['فجوة للترديد','من السهم ▴ فعّل «فجوة للترديد»، وبعد كل جملة إنجليزي بيسيب فجوة بقدرها عشان تردّد. وتقدر تقفلها.'],['معاني بنفس اللون','معنى الكلمة بالعربي في الجملة بيظهر بنفس لون الكلمة الإنجليزي (أخضر للدرس وأزرق للمضافة).'],['أسئلة أحسن ونقاط 100%','أسئلة قبل وبعد القصة بقت عن الأفكار الأساسية، ومن يجيب 100% ياخد نقاط أكتر.']]},{v:10,d:'8 ديسمبر',t:[['تقدّم الفقرات','زرار «✓ خلّصت الفقرة» عند كل فقرة، وبتتحسب لوحدها لو سمعتها كلها بـ «شغّل الكل». بعد 100% بتبدأ جولات مراجعة من صفر.'],['نقاط وشارات','نقاط ومستويات وأيام ورا بعض وشارات وكلمات تشجيع. اضغط على النقاط تشوف إنجازاتك.'],['أسئلة قبل وبعد القصة','5 أسئلة تخمّن فيها قبل ما تقرأ، وتجاوبها بعد القصة وتشوف التحسّن.'],['تبويب الاختبارات','اختبار سريع، اختبار بالكتابة، امتحان شامل، وامتحان وكروت من أخطائك (الكلمة بتتشال بعد 3 إجابات صح متباعدة).'],['تاريخ امتحان المستر','حدّد التاريخ وهتطلع خريطة مذاكرة، وبانر تذكير، وملف تنبيهات للتقويم، وسجّل درجتك الحقيقية وقارنها بتدريبك.']]},{v:9,d:'8 ديسمبر',t:[['صوت إنجليزي وصوت عربي منفصلين','من ⚙ اختار كل واحد لوحده: مثلًا إنجليزي بصوت الجهاز وعربي مسجّل. التشغيل في الخلفية بيشتغل لما الاتنين مسجّلين.'],['اختبار الصوت','بيشتغل لما تضغط عليه بس، وبيقول الجملة بالإنجليزي وبعدها بالعربي.'],['فجوة 0.3 ثانية','بين الإنجليزي والعربي وبين الجمل في الصوت المسجّل.'],['مسح كلماتك','زرار 🗑 في الكروت وزرار ✕ في القاموس لمسح أي كلمة ضفتها.'],['نبذة عن القصة','بتفضل مفتوحة أو مقفولة زي ما سيبتها.']]},{v:8,d:'8 ديسمبر',t:[['تشغيل في الخلفية وعلى القفل','شغّل القصة وبعدين اقفل الشاشة أو افتح تطبيق تاني. التشغيل يكمّل بالصوت المسجّل (إنجليزي وعربي)، وتتحكم من شريط الإشعارات. صوت الجهاز بيقف في الخلفية.'],['صوت عربي مسجّل','العربي دلوقتي مسجّل وفوري، من ⚙ ← العربي. تقدر ترجع لصوت الجهاز.'],['سرعة منفصلة للإنجليزي والعربي','من السهم ▴ تحت، و − و+ بدرجات صغيرة. والتغيير يحصل والقصة شغّالة.'],['تحميل القصة PDF والصوت','من ⚙ ← التحميل. الصوت ملف واحد، إنجليزي فقط أو مع العربي، بصوت 1 أو 2 أو 3.'],['مشاركة ونسخ الرابط','من ⚙.'],['العدّ التنازلي لشهر 6','في الصفحة الرئيسية.'],['كارت «القصة»','قصة المنهج المقررة، تتضاف قريبًا.']]}];
 function newsHTML(){return '<h2>🆕 ما الجديد</h2><p>التحديثات العملية بس، من غير التعديلات الشكلية.</p>'+NEWS.map(n=>`<h3>تحديث ${n.v} · ${n.d}</h3>`+n.t.map(([a,b])=>`<div class="nw"><b>${a}</b><small>${b}</small></div>`).join('')).join('')}
 function openMod(h){$('#mb').innerHTML=h;$('#mod').hidden=false;$('#mod .card').scrollTop=0}
 function newDot(){const d=$('#newDot');if(d)d.hidden=(+store.get('newsSeen',0))>=NEWS[0].v}
@@ -905,7 +882,7 @@ function addWord(box){if(!box)return;const e=box.querySelector('[name=e]').value
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='qIn'){e.preventDefault();typedCheck();return}if(e.key==='Enter'&&e.target.closest&&e.target.closest('.addf')){e.preventDefault();addWord(e.target.closest('.addf'))}});
 /* updates: open copies reload themselves when a newer version.json is published; saved words stay in this device */
 if('serviceWorker' in navigator&&location.protocol.slice(0,4)==='http')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
-const VERSION='21';
+const VERSION='22';
 async function checkUpdate(){
   if(location.protocol.slice(0,4)!=='http')return;
   try{
