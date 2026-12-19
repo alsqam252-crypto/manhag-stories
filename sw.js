@@ -1,5 +1,5 @@
-const CACHE='manhag-23';
-const FILES=['./','index.html','u6p2.js','pu2p1.js','u1p1.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const CACHE='manhag-24';
+const FILES=['./','index.html','u6p2.js','pu2p1.js','u1p1.js','u1p2.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 /* network first so updates arrive; cached copy (incl. audio already played) when offline */
