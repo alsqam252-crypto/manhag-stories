@@ -886,7 +886,7 @@ function addWord(box){if(!box)return;const e=box.querySelector('[name=e]').value
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='qIn'){e.preventDefault();typedCheck();return}if(e.key==='Enter'&&e.target.closest&&e.target.closest('.addf')){e.preventDefault();addWord(e.target.closest('.addf'))}});
 /* updates: open copies reload themselves when a newer version.json is published; saved words stay in this device */
 if('serviceWorker' in navigator&&location.protocol.slice(0,4)==='http')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
-const VERSION='25';
+const VERSION='26';
 async function checkUpdate(){
   if(location.protocol.slice(0,4)!=='http')return;
   try{
