@@ -36,7 +36,7 @@ His face is covered in **blood**, and his leg is broken. || وجهه مغطى **
 His neck is **stiff**, but he can move his fingers. || رقبته **متصلبة**، لكنه يستطيع تحريك أصابعه.
 He **bleeds** from a deep cut on his **forehead**. || **ينزف** من جرح عميق في **جبهته**. || blood: دم (اسم) ، bleed: ينزف (فعل)
 The **bleeding** is heavy. || **النزيف** شديد.
-He **groans**, and his **groan** fills the room. || هو **يئن**، و**أنينه** يملأ الغرفة. || groan: يئن بصوت عميق (من ألم أو مجهود)
+He **groans**, and his **groan** fills the room. || هو **يئن**، و**أنينه** يملأ الغرفة. || groan: يئن بصوت منخفض (نتيجة ألم عميق أو مجهود)
 He also **sighs**, **grumbles** and **cries** from pain. || وهو أيضًا **يتنهد** و**يتذمر** و**يبكي** من الألم.
 The ++wound++ **requires** quick **stitches**. || ++الجرح++ **يتطلب** **غرزًا** سريعة. || stitch: غرزة (اسم) ، يخيط جرحًا (فعل)
 Dr. Maha prepares to **stitch** it. || تستعد الدكتورة مها **لخياطته**.
@@ -60,7 +60,7 @@ The **urgency** is clear, and this is an **urgent** case. || **الإلحاح** 
 Noura **urges** Yara to move now. || **تحثّ** نورا يارا على التحرّك الآن.
 ## تصاعد الأحداث | مصابون ودموع | More Patients, More Tears
 A teenage girl comes in with a broken **collarbone**. || تدخل مراهقة تعاني من كسر في **عظمة الترقوة**.
-She **moans**, **whimpers** and **complains** quietly. || هي **تئنّ** و**تنشج** و**تشتكي** بهدوء. || moan: يئن بصوت منخفض (ألم مستمر) ، groan: يئن بصوت عميق
+She **moans**, **whimpers** and **complains** quietly. || هي **تئنّ** و**تنشج** و**تشتكي** بهدوء. || moan: يئن / شكوى مستمرة (نتيجة ألم نفسي أو جسدي) ، groan: يئن بصوت منخفض (نتيجة ألم عميق أو مجهود)
 Her **moan** is soft, and she **weeps** in silence. || **أنينها** خافت، و**تبكي** في صمت.
 She hides her **tears** from everyone. || تخفي **دموعها** عن الجميع.
 Noura **wipes** her face and hands her a clean **wipe**. || **تمسح** نورا وجهها وتناولها **منديلًا** نظيفًا. || wipe: يمسح (فعل) ، مناديل (اسم)
