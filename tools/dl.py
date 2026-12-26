@@ -10,7 +10,7 @@ threading.Thread(target=srv.serve_forever,daemon=True).start()
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch()
-        for name,hsh in (('p1','u6p1'),('p2','u6p2'),('e2p1','pu2p1')):
+        for name,hsh in (('p1','u6p1'),('p2','u6p2'),('e2p1','pu2p1'),('u1p1','u1p1'),('u1p2','u1p2'),('u2p1','u2p1')):
             if len(sys.argv)>1 and name not in sys.argv[1:]: continue
             c=await b.new_context(service_workers='block',accept_downloads=True)
             await c.route(lambda u:'127.0.0.1' not in u,lambda r:r.abort())   # no lamejs -> WAV, encoded here
