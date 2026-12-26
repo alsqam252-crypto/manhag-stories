@@ -1,0 +1,93 @@
+# Builds u2p2.js (Unit 2 Part 2, secondary) from tools/u2p2-src.txt  ->  python3 tools/build_u2p2.py
+import json,re,random,os
+R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
+strip=lambda s:re.sub(r'\*\*|\+\+','',s)
+story=[];cur=None
+for l in open(R+'tools/u2p2-src.txt',encoding='utf-8').read().splitlines():
+    if l.startswith('## '):
+        k,t,e=[x.strip() for x in l[3:].split('|')];cur={'kind':k,'title':t,'en':e,'s':[]};story.append(cur);continue
+    if not l.strip():continue
+    f=[x.strip() for x in l.split(' || ')]
+    en,ar=f[0],f[1];note=f[2] if len(f)>2 else ''
+    cur['s'].append([en,strip(ar),note,ar])
+
+EXTRA={'alarm':('alarm','منبه'),'kettle':('kettle','غلاية'),'metro':('metro','مترو'),'smartwatch':('smartwatch','ساعة ذكية'),'blackout':('blackout','انقطاع الكهرباء'),'candle':('candle','شمعة')}
+used=[]
+for p in story:
+    for r in p['s']:
+        for m in re.findall(r'\+\+(.+?)\+\+',r[0]):
+            k=m.lower();assert k in EXTRA,k
+            if EXTRA[k] not in used:used.append(EXTRA[k])
+KEY=[["household","منزلي / أسرة"],["appliances","أجهزة / أدوات كهربائية"],["chores","أعمال منزلية"],["standstill","توقف تام / جمود"],["track","مسار / يتتبع"],["detect","يكتشف / يرصد"],["diagnose","يشخّص"],["diagnosis","تشخيص"],["monitor","يراقب / شاشة / مراقب"],["struggle","يكافح / يصارع / كفاح"],["automated","آلي / مميكن"],["efficiency","كفاءة / فعالية"],["produce","ينتج / منتج زراعي"],["product","منتج"],["production","إنتاج"],["entertained","مستمتع"],["pack","يعبئ / يحزم"],["disrupt","يعرقل / يقطع / يخل"]]
+MAIN=[["spellcheck","التدقيق الإملائي"],["control","يسيطر / يتحكم / التحكم"],["double","يضاعف / ضعف / مضاعف"],["treatment","علاج / معاملة"],["balance","توازن / يوازن"],["rule","قاعدة / يحكم"],["distraction","تشتيت / إلهاء"],["fairness","عدالة / إنصاف"],["influence","تأثير / يؤثر"],["workplace","مكان العمل / بيئة العمل"],["accurately","بدقة / بشكل صحيح"],["potential","قدرة / إمكانية / محتمل"],["drawbacks","عيوب / مساوئ"],["compassion","الرحمة / الشفقة"],["serve","يخدم / يقدّم"],["valuable","ثمين / ذو قيمة"],["comfort","راحة / يريح"],["advanced","متقدم / متطور"],["connected","متصل / مرتبط"],["match","يطابق / يناسب / يتوافق مع / يضاهي"],["assemble","يجمع / يركّب"],["creativity","الإبداع / الابتكار"],["personal","شخصي / خاص"],["instant","فوري / سريع"],["precautions","احتياطات / إجراءات"],["access","وصول / يصل إلى"],["require","يتطلب / يحتاج"],["equal","متساوٍ / يعادل"],["maximize","يعظّم / يزيد إلى أقصى حد"],["fashion","موضة / أسلوب"],["rate","معدل / تقييم / يقيّم"],["quality","جودة / صفة"],["tempt","يغري"],["interactive","تفاعلي / متبادل"],["prepare","يحضّر / يجهّز"],["limit","حد / يحد"],["engaging","جذاب / مشوّق"],["shape","شكل / يشكّل"],["regularly","بانتظام"],["power","قوة / سلطة"],["fail","يفشل / يتعطل"],["vacuum cleaner","مكنسة كهربائية"]]
+IDI=[["come to a standstill","يتوقف تمامًا / تتوقف الحركة (to stop completely; to no longer move or make progress)"],["not the other way around","وليس العكس (used to emphasize the correct order or direction of something)"],["stay in charge","يبقى في موقع المسؤولية أو السيطرة (to continue being responsible or having control over a situation or group)"],["in hot water / in deep water / on thin ice / in a tight corner","في موقف صعب / في ورطة / في مأزق (in a difficult or dangerous situation)"]]
+COL=[["detect illnesses","يكشف الأمراض"],["track (monitor) heart rate","يراقب ضربات القلب"],["pack products","يعبئ أو يغلف المنتجات"],["plan treatments","يخطط للعلاجات"],["access information","يصل إلى المعلومات"],["join online meetings","ينضم لاجتماعات عبر الإنترنت"],["make chores easier","يسهّل الأعمال المنزلية"],["offer educational potentials","يقدم إمكانات تعليمية"],["save time","يوفر الوقت"],["bring comfort","يجلب الراحة"]]
+EXP=[["in charge of","مسؤول عن"],["automated systems","أنظمة مميكنة"],["after all","في النهاية / بعد كل شيء"],["every single day","كل يوم على حدة"],["daily routine","الروتين اليومي"],["look up","يبحث عن (في قاموس / مرجع)"],["instead of","بدلًا من"],["depend on - rely on","يعتمد على"],["struggle to","يكافح من أجل / يواجه صعوبة في"],["on the other hand","من ناحية أخرى"],["for example","على سبيل المثال"],["in conclusion","في الختام / في النهاية"],["focus on","يركز على"],["helpful for","مفيد لـ"]]
+DER=[["automate","يشغّل آليًّا"],["automation","التشغيل الآلي"],["automated","آلي"],["entertain","يسلّي"],["entertainment","تسلية"],["entertaining","مسلٍّ"],["depend","يعتمد"],["dependence","اعتماد"],["dependent","معتمد"],["connect","يربط"],["connection","اتصال"],["connected","متصل"]]
+SYN=[["mechanized","مميكن"],["computerized","محوسب"],["discover","يكتشف"],["identify","يحدد"],["notice","يلاحظ"],["watch","يشاهد"],["observe","يلاحظ / يراقب"],["oversee","يشرف على"],["check","يفحص"],["stop","يتوقف"],["pause","يتوقف مؤقتًا"],["motionless","ساكن"],["monitor","يراقب"],["follow","يتبع"],["trace","يقتفي"],["productivity","إنتاجية"],["effectiveness","فعالية"],["fight","يقاتل"],["battle","يحارب"],["strive","يجتهد"],["conflict","صراع"],["amused","مستمتع"],["engaged","منشغل"],["linked","مرتبط"],["related","متعلق"],["associated","مرتبط"],["load","يحمّل"],["fill","يملأ"],["wrap","يغلّف"],["package","يعبّئ / طرد"],["set","مجموعة"]]
+ANT=[["manual","يدوي"],["hand-operated","يُشغَّل باليد"],["miss","يفوّت"],["overlook","يتغاضى"],["hide","يخفي"],["ignore","يتجاهل"],["neglect","يهمل"],["disregard","يتجاهل / لا يعبأ"],["movement","حركة"],["motion","حركة"],["flow","تدفق"],["activity","نشاط"],["ineffectiveness","عدم الفعالية"],["wastefulness","إهدار"],["surrender","يستسلم"],["comply","يمتثل / يلتزم"],["bored","ضجِر"],["uninterested","غير مهتم"],["disconnected","منفصل"],["separated","مفصول"],["unpack","يفرغ من الأمتعة"],["empty","يفرغ"],["unload","ينزل الحمولة"]]
+NOT=[["pack","يعبئ / يحزم"],["pick (…up)","يلتقط / يقل شخصًا"],["potent","قوي / فعال / ذو تأثير كبير"],["potential","إمكانات / قدرات / محتمل"],["diagnose","يشخّص (فعل)"],["diagnosis","تشخيص (اسم)"],["a part + of","جزء من"],["apart","منفردًا / بمعزل / بعيدًا"],["track","يتتبع / يراقب"],["trick","يخدع / خدعة"],["personality","شخصية / طباع"],["personal","شخصي / خاص"],["despite + n/ing","بالرغم من"],["however","مع ذلك"],["role","دور"],["rule","يحكم / قاعدة / قانون"],["require (need)","يتطلب"],["inquire (ask about)","يستفسر"],["recognise","يتعرف على (شكل)"],["realise","يدرك / يفهم"],["device","جهاز"],["devise","يبتكر / يضع خطة"],["automated","مدمج في نظام مع تحكم آلي"],["automatic","يعمل تلقائيًا"],["machine","آلة بصفة عامة"],["engine","المحرك الذي يولد القوة"],["produce","ينتج / منتج زراعي"],["product","منتج"],["productive","منتج / مثمر"],["production","إنتاج"],["productivity","الإنتاجية"],["efficiency","كفاءة / فعالية / جدوى"],["inefficiency","عدم الكفاءة / عدم الفعالية"],["efficient","كفء / فعال"],["efficiently","بكفاءة / بفعالية"],["influence (v)","يؤثر في"],["influence (n)","تأثير / نفوذ"],["influential","ذو نفوذ / مؤثر"],["influentially","بشكل فعال"]]
+DEF=[["appliance","a piece of equipment, especially for household use (أجهزة / أدوات كهربائية)"],["automated","operated by machines or computers with little or no human control (آلي / مميكن)"],["efficiency","the ability to do something well without wasting time or resources (كفاءة / فعالية)"],["standstill","a situation in which all movement or activity has stopped (توقف تام)"],["track","a path or route / to follow the progress or movement of something (مسار / يتتبع)"],["monitor","to watch, observe, or check something over time / a person who observes or supervises (يراقب / مراقب)"],["struggle","to make a great effort to overcome difficulties (يكافح / يصارع / كفاح)"],["enhance","to improve the quality, value, or strength of something; to make something better or more attractive (يعزز / يحسن / يقوي)"],["production","the process of making or creating goods, services, or works (إنتاج)"]]
+vocab=[{"name":"Key Vocabulary","w":KEY},{"name":"Main Vocabulary","w":MAIN},{"name":"Idioms","w":IDI},{"name":"Collocations","w":COL},{"name":"Expressions & Prepositions","w":EXP},{"name":"Derivatives","w":DER},{"name":"Synonyms","w":SYN},{"name":"Antonyms","w":ANT},{"name":"Notice the Difference","w":NOT},{"name":"Definitions","w":DEF},{"name":"كلمات مضافة","w":[[e,a] for e,a in used],"extra":True}]
+S=dict(SYN);A=dict(ANT)
+lk=lambda x,side:(S if side=='s' else A).get(x) or (A if side=='s' else S)[x]
+sa0=[["automated","آلي / مميكن",["mechanized","computerized"],["manual","hand-operated"]],
+["detect","يكتشف / يرصد",["discover","identify","notice"],["miss","overlook","hide"]],
+["monitor","يراقب / شاشة",["watch","observe","oversee","check"],["ignore","neglect","disregard"]],
+["standstill","توقف تام",["stop","pause","motionless"],["movement","motion","flow","activity"]],
+["track","يتتبع / يراقب",["monitor","follow","trace","observe"],["ignore","neglect","disregard"]],
+["efficiency","كفاءة / فعالية",["productivity","effectiveness"],["ineffectiveness","wastefulness"]],
+["struggle","يكافح / يصارع / كفاح",["fight","battle","strive","conflict"],["surrender","comply"]],
+["entertained","مستمتع",["amused","engaged"],["bored","uninterested"]],
+["connected","متصل / مرتبط",["linked","related","associated"],["disconnected","separated"]],
+["pack","يحزم / يعبئ / يغلف",["load","fill","wrap","package","set"],["unpack","empty","unload"]]]
+sa=[[k,a,[[x,lk(x,'s')] for x in sy],[[x,lk(x,'a')] for x in an]] for k,a,sy,an in sa0]
+rnd=random.Random(41);pairs=[];words={k:[w for w,_ in sy]+[w for w,_ in an] for k,_,sy,an in sa}
+for k,a,sy,an in sa:
+    own=set(words[k])
+    pool=[x for k2 in words if k2!=k for x in words[k2] if x not in own]
+    pool=list(dict.fromkeys(pool))
+    for t,lst in(('s',sy),('a',an)):
+        for w,ar in lst: pairs.append([k,w,t,rnd.sample(pool,4)])
+NA=dict(NOT)
+def ex(w,e,a,key=None): return (w,e,a,key or w)
+EX=[[ex("pack","Other machines {pack} products in boxes","وآلات أخرى تعبّئ المنتجات في صناديق"),ex("pick (…up)","His father {picks} him up from school","يلتقطه أبوه من المدرسة")],
+[ex("potent","This is a {potent} medicine","هذا دواء قوي"),ex("potential","Technology has great {potential}","للتكنولوجيا إمكانات عظيمة")],
+[ex("diagnose","The scanner will {diagnose} the problem","سوف يشخّص الماسح المشكلة"),ex("diagnosis","A quick {diagnosis} helps us","التشخيص السريع يساعدنا")],
+[ex("a part + of","Machines are {a part of} our lives","الآلات جزء من حياتنا"),ex("apart","Karim sits {apart} from the others","يجلس كريم منفردًا عن الآخرين")],
+[ex("track","One machine {tracks} every box","آلة واحدة تتتبع كل صندوق"),ex("trick","it can {trick} you","فهو قد يخدعك")],
+[ex("personality","A machine has no {personality}","ليس للآلة شخصية"),ex("personal","It is {personal} help","إنها مساعدة شخصية")],
+[ex("despite + n/ing","{Despite} the help, you must focus on your own skills","بالرغم من المساعدة، يجب أن تركز على مهاراتك"),ex("however","{However}, a good writer needs practice","ومع ذلك، الكاتب الجيد يحتاج إلى تدريب")],
+[ex("role","Your {role} is to think","دورك أن تفكر"),ex("rule","A machine can serve you, but it must never {rule} you","الآلة قد تخدمك، لكن يجب ألا تحكمك أبدًا")],
+[ex("require (need)","Good writing {requires} practice","الكتابة الجيدة تتطلب تدريبًا"),ex("inquire (ask about)","He {inquires} about the contest rules","يستفسر عن قواعد المسابقة")],
+[ex("recognise","He {recognises} his fear","هو يتعرف على خوفه"),ex("realise","Karim {realises} how much he depends on machines","يدرك كريم كم يعتمد على الآلات")],
+[ex("device","These {devices} save time","هذه الأجهزة توفر الوقت"),ex("devise","Karim {devises} a plan","يضع كريم خطة")],
+[ex("automated","These are {automated} systems","هذه أنظمة آلية"),ex("automatic","the {automatic} doors open by themselves","والأبواب الأوتوماتيكية تفتح وحدها")],
+[ex("machine","A {machine} can be a washing machine","الآلة قد تكون غسالة"),ex("engine","An {engine} gives power to a car","أما المحرك فيمنح السيارة القوة")],
+[ex("produce","The factory {produces} parts for cars","المصنع ينتج قطعًا للسيارات"),ex("product","shows every {product}","تُظهر كل منتج"),ex("productive","His day is very {productive}","يومه مثمر جدًّا"),ex("production","Our {production} has doubled","إنتاجنا قد تضاعف"),ex("productivity","His {productivity} at school improves","إنتاجيته في المدرسة تتحسن")],
+[ex("efficiency","help us maximize our {efficiency}","تساعدنا على تعظيم كفاءتنا"),ex("inefficiency","the {inefficiency} of old machines","عدم كفاءة الآلات القديمة"),ex("efficient","an {efficient} manager","مدير كفء"),ex("efficiently","accurately and {efficiently}","بدقة وبكفاءة")],
+[ex("influence (v)","Machines {influence} everything we do","الآلات تؤثر في كل ما نفعله"),ex("influence (n)","his words have a strong {influence}","ولكلماته نفوذ قوي"),ex("influential","an {influential} man in the neighborhood","رجل مؤثر في الحي"),ex("influentially","He speaks {influentially}","يتحدث بتأثير")]]
+notice=[[[w,NA[k],e,a] for w,e,a,k in g] for g in EX]
+gaps=[["Karim's family ____ on many appliances.","depends","produces","tracks"],["Washing machines make ____ easier.","chores","standstill","fashion"],["Everything comes to a ____.","standstill","balance","product"],["One machine ____ every box.","tracks","tricks","packs"],["The doctor uses scanners to ____ illnesses early.","detect","pack","disrupt"],["The scanner will ____ the problem.","diagnose","diagnosis","require"],["A quick ____ helps us plan treatments.","diagnosis","diagnose","potential"],["A ____ on the wall shows every product.","monitor","struggle","engine"],["Students ____ to write without spellcheck.","struggle","serve","double"],["These are ____ systems.","automated","automatic","entertained"],["Machines help us maximize our ____.","efficiency","fairness","fashion"],["The factory ____ parts for cars.","produces","produce","product"],["Our ____ has doubled.","production","product","produces"],["Smart TVs keep him ____.","entertained","distraction","interactive"],["Other machines ____ products in boxes.","pack","pick","match"],["The blackout ____ the whole city.","disrupts","assembles","tempts"],["Machines have ____, too.","drawbacks","chores","appliances"],["A tool can become a ____.","distraction","fairness","compassion"],["You must ____ them with your own effort.","balance","limit","shape"],["Spellcheck can ____ you.","trick","track","rule"],["His father is in charge ____ a big factory.","of","on","for"],["He relies on machines ____ thinking.","instead of","after all","in conclusion"],["____ the other hand, tools can enhance your skills.","On","In","At"],["This is a ____ medicine, so take only a little.","potent","potential","personal"],["Technology has great ____.","potential","potent","apart"],["Karim ____ how much he depends on machines.","realises","recognises","inquires"],["He ____ his fear.","recognises","realises","requires"],["Good writing ____ practice.","requires","inquires","devises"],["Karim ____ a plan: one paragraph every day.","devises","devices","tracks"],["A ____ gives power to a car.","engine","machine","device"],["Your ____ is to think.","role","rule","power"],["Make this your ____: practice every day.","rule","role","limit"],["____ the help, you must focus on your own skills.","Despite","However","Apart"],["A machine has no ____.","personality","personal","potential"],["It is ____ help, and it never gets tired.","personal","personality","potent"],["Grandpa is an ____ man in the neighborhood.","influential","influence","influentially"],["His words have a strong ____.","influence","influential","influentially"],["You must ____ them, not the other way around.","control","serve","access"],["You should ____ in charge of your choices.","stay","come","make"],["Karim sits ____ from the others.","apart","a part","part of"],["He starts, 'Nowadays, machines are ____ of our lives.'","a part","apart","parted"]]
+fam=[[["automate","يشغّل آليًّا","v",1],["automation","التشغيل الآلي","n",1],["automated","آلي","adj",1],["automatic","تلقائي","adj",0]],
+[["entertain","يسلّي","v",1],["entertainment","تسلية","n",1],["entertaining","مسلٍّ","adj",1],["entertained","مستمتع","adj",1]],
+[["depend","يعتمد","v",1],["dependence","اعتماد","n",1],["dependent","معتمد","adj",1]],
+[["connect","يربط","v",1],["connection","اتصال","n",1],["connected","متصل","adj",1]],
+[["produce","ينتج","v",1],["product","منتج","n",1],["production","إنتاج","n",1],["productivity","الإنتاجية","n",1],["productive","منتج / مثمر","adj",1]],
+[["efficiency","كفاءة","n",1],["inefficiency","عدم الكفاءة","n",1],["efficient","كفء","adj",1],["efficiently","بكفاءة","adv",1]],
+[["influence","يؤثر / تأثير","v/n",1],["influential","مؤثر","adj",1],["influentially","بشكل مؤثر","adv",1]],
+[["diagnose","يشخّص","v",1],["diagnosis","تشخيص","n",1]],
+[["struggle","يكافح","v/n",1],["struggling","مكافح","adj",0]],
+[["regularly","بانتظام","adv",1],["regular","منتظم","adj",0]],
+[["accurately","بدقة","adv",1],["accurate","دقيق","adj",0],["accuracy","دقة","n",0]],
+[["creativity","إبداع","n",1],["create","يبدع","v",0],["creative","مبدع","adj",0]]]
+PQ=[{"q":"إيه الفكرة الأساسية اللي القصة بتدور حواليها؟","o":["الآلات بتخدمنا لكن لازم نفضل متحكمين فيها ومانعتمدش عليها أكتر من اللازم","الآلات أحسن من البشر في كل حاجة","لازم نبطل نستخدم التكنولوجيا","المنبه أهم اختراع"],"a":0,"w":"زي القراءة: الآلات بتفيدنا لكن لازم نتحكم فيها مش العكس."},
+{"q":"كريم كان بيعمل إيه في المدرسة وبيعتمد عليه كتير؟","o":["بيستخدم التدقيق الإملائي وأدوات القواعد لكل كلمة","بيكتب بخط جميل","بيحفظ كل حاجة","بيسأل صحابه"],"a":0,"w":"الأستاذ سمير لاحظ إنه بيكافح يكتب من غير مساعدة الآلة."},
+{"q":"إيه اللي حصل بعد ما أبو كريم شاف ساعته الذكية؟","o":["راحوا للدكتور واستخدم ماسح متطور واكتشف إنه مجرد توتر","اتصلوا بالإسعاف","رموا الساعة","سافروا"],"a":0,"w":"الساعة الذكية بتراقب ضربات القلب وسجلت معدل عالي."},
+{"q":"إيه اللي حصل في الصباح اللي بعده؟","o":["انقطعت الكهرباء عن المدينة كلها وكل حاجة وقفت","نزل مطر شديد","اتقفلت المدرسة","اتأجل الامتحان"],"a":0,"w":"المنبه ما رنش والغلاية باردة والمترو واقف."},
+{"q":"إيه نصيحة الجد لكريم؟","o":["إنه يتحكم في الآلات مش العكس ويفضل مسؤول عن اختياراته","إنه يبعد عن الآلات","إنه يشتري أجهزة أكتر","إنه يسيب الكتابة"],"a":0,"w":"الجد قال: الآلة تخدمك لكن ما تحكمكش."}]
+ABOUT="يبدأ كريم يومه مع المنبه والغلاية والحافلة، ويرى أن الآلات تخدمه في كل شيء. لكن عادةً صغيرة في مدرسته تثير قلق معلمه. وفي صباح غير متوقع تتغير حياة المدينة كلها. فهل سيكتشف كريم ما الذي يفعله حين تتوقف الأجهزة؟"
+D={"story":story,"vocab":vocab,"pairs":pairs,"notes":[],"sa":sa,"notice":notice,"gaps":gaps,"fam":fam,"audio":{}}
+dump=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
+open(R+'u2p2.js','w',encoding='utf-8').write('const D7='+dump(D)+';\nconst PQ7='+dump(PQ)+';\nconst ABOUT7='+dump(ABOUT)+';\n')
+print('sentences',sum(len(p['s']) for p in story),'pairs',len(pairs),'extras',len(used),'notice',len(notice),'gaps',len(gaps))
