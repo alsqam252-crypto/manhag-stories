@@ -16,7 +16,7 @@ async def main():
             await c.route(lambda u:'127.0.0.1' not in u,lambda r:r.abort())   # no lamejs -> WAV, encoded here
             pg=await c.new_page(); await pg.goto(f'http://127.0.0.1:{srv.server_port}/index.html#{hsh}')
             await pg.wait_for_selector('#list .s')
-            for v in 'nmf':
+            for v in await pg.evaluate('REC'):
                 for mode in ('en','both'):
                     await pg.evaluate(f"window.DL_RENDER=1;setVoice('{v}');document.querySelector('#dlK').value='{mode}'")
                     async with pg.expect_download(timeout=600000) as d: await pg.evaluate("dlRender()")

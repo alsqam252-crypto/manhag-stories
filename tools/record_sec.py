@@ -44,8 +44,10 @@ def sprite(items,synth,nfiles,prefix,suffix,outdir):
         x=np.concatenate(buf);x=np.clip(x,-1,1)
         subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-b:a','48k',R+name],input=x.astype(np.float32).tobytes(),check=True);files.append(name)
     return {'files':files,'k':km}
-audio={}
+VO=sys.argv[2] if len(sys.argv)>2 else 'nmf'   # which English voices to record now; existing ones in the js are kept
+audio=dict(D.get('audio') or {})
 for v,name,base in (('n','am_fenrir',.93),('m','am_michael',.95),('f','af_heart',.94)):
+    if v not in VO: continue
     def syn(sp):
         def f(t):
             t=t.replace(' - ',', ')
@@ -60,9 +62,11 @@ def asyn(sp):
         a=np.concatenate([c.audio_float_array for c in pv.synthesize(t,SynthesisConfig(length_scale=.97/sp))])
         return librosa.resample(a,orig_sr=pv.config.sample_rate,target_sr=SR)
     return f
-A=sprite(ar,asyn(1),1,'a','_1',f'audio/{LID}/ar')
-A['tiers']={s:sprite(ar,asyn(float(s)),1,f's{int(float(s)*100)}','_1',f'audio/{LID}/ar') for s in ('0.5','0.7','1.4','2.0')}
-audio['ar']=A;print('ar',len(A['k']))
+if 'ar' not in audio:
+    A=sprite(ar,asyn(1),1,'a','_1',f'audio/{LID}/ar')
+    A['tiers']={s:sprite(ar,asyn(float(s)),1,f's{int(float(s)*100)}','_1',f'audio/{LID}/ar') for s in ('0.5','0.7','1.4','2.0')}
+    audio['ar']=A;print('ar',len(A['k']))
+
 D['audio']=audio
 dump=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
 open(R+LID+'.js','w',encoding='utf-8').write(f'const D{N}='+dump(D)+f';\nconst PQ{N}='+dump(W['pq'])+f';\nconst ABOUT{N}='+dump(W['about'])+';\n')
