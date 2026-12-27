@@ -1,7 +1,7 @@
 # Usage: python3 tools/record_sec.py u1p1|u1p2|u2p1  (secondary). Run from a folder holding kokoro-v1.0.onnx, voices-v1.0.bin and ar/vits-piper-ar_JO-kareem-medium (GitHub releases), then: python3 tools/dl.py {LID}
 import json,re,os,subprocess,numpy as np,librosa,sys,warnings
 warnings.filterwarnings('ignore')
-LID=sys.argv[1];N={'u1p1':4,'u1p2':5,'u2p1':6,'u2p2':7}[LID]
+LID=sys.argv[1];N={'u1p1':4,'u1p2':5,'u2p1':6,'u2p2':7,'u3p1':8}[LID]
 from kokoro_onnx import Kokoro
 from piper import PiperVoice, SynthesisConfig
 R='/home/claude/manhag-stories/';SR=24000
